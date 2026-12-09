@@ -1,0 +1,1638 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tử Vi · Tướng Số</title>
+<style>
+  :root{
+    --bg:#f6efe3; --bg2:#efe4d0; --panel:#fffdf8; --ink:#2a211b; --muted:#7a6a58;
+    --line:#e3d6c0; --red:#9c2b2b; --red2:#c0392b; --gold:#b8860b; --gold2:#caa14a;
+    --green:#2e7d4f; --blue:#2c5d8a; --grey:#8a8275; --chip:#f3ead9;
+    --shadow:0 2px 10px rgba(80,50,20,.10);
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#1a1613; --bg2:#201a15; --panel:#241d17; --ink:#efe6d6; --muted:#b2a289;
+      --line:#3a2f25; --red:#e06a5a; --red2:#e8806f; --gold:#d8b256; --gold2:#e0c070;
+      --green:#6bc08c; --blue:#7fb0dd; --grey:#a79c8c; --chip:#2e251d; --shadow:0 2px 14px rgba(0,0,0,.4);}
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+    background:linear-gradient(180deg,var(--bg),var(--bg2));color:var(--ink);line-height:1.55;
+    -webkit-text-size-adjust:100%;min-height:100vh}
+  a{color:var(--red)}
+  .wrap{max-width:980px;margin:0 auto;padding:16px 14px 60px}
+  header.app{text-align:center;padding:18px 10px 8px}
+  header.app .logo{font-size:30px;letter-spacing:.5px;font-weight:800;color:var(--red);
+    text-shadow:0 1px 0 rgba(255,255,255,.4)}
+  header.app .logo span{color:var(--gold)}
+  header.app .sub{color:var(--muted);font-size:13.5px;margin-top:2px}
+  .tabs{display:flex;gap:6px;justify-content:center;margin:14px 0 18px;flex-wrap:wrap}
+  .tabs button{border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    padding:9px 16px;border-radius:999px;font-size:14.5px;cursor:pointer;font-weight:600;
+    box-shadow:var(--shadow);transition:.15s}
+  .tabs button.active{background:var(--red);color:#fff;border-color:var(--red)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:16px;margin-bottom:16px}
+  h2.sec{font-size:18px;margin:4px 0 12px;color:var(--red);display:flex;align-items:center;gap:8px}
+  h2.sec:before{content:"";width:6px;height:18px;background:var(--gold);border-radius:3px;display:inline-block}
+  h3.sub{font-size:15.5px;margin:14px 0 6px;color:var(--gold)}
+  label{display:block;font-size:13px;color:var(--muted);margin:0 0 4px}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .form-grid .full{grid-column:1/-1}
+  input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;
+    background:var(--bg);color:var(--ink);font-size:15px;font-family:inherit}
+  .seg{display:flex;gap:8px}
+  .seg label{flex:1;margin:0}
+  .seg input{display:none}
+  .seg span{display:block;text-align:center;padding:11px;border:1px solid var(--line);border-radius:10px;
+    background:var(--bg);cursor:pointer;font-weight:600}
+  .seg input:checked + span{background:var(--red);color:#fff;border-color:var(--red)}
+  .btn{display:inline-block;width:100%;margin-top:14px;padding:13px;border:0;border-radius:12px;
+    background:linear-gradient(180deg,var(--red2),var(--red));color:#fff;font-size:16px;font-weight:700;
+    cursor:pointer;box-shadow:var(--shadow);letter-spacing:.3px}
+  .btn:active{transform:translateY(1px)}
+  .hint{font-size:12px;color:var(--muted);margin-top:6px}
+
+  /* thông tin tổng quan */
+  .info-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 14px;font-size:14px}
+  .info-grid div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dotted var(--line);padding:3px 0}
+  .info-grid b{color:var(--red);font-weight:700;text-align:right}
+
+  /* lá số */
+  .laso{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,minmax(96px,auto));
+    gap:5px;margin-top:6px}
+  .cung{border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:6px 6px 5px;
+    position:relative;overflow:hidden;min-height:96px;display:flex;flex-direction:column}
+  .cung.menh{background:linear-gradient(180deg,#fff6ec,#ffeede);border-color:var(--gold2)}
+  @media (prefers-color-scheme: dark){.cung.menh{background:linear-gradient(180deg,#2e2213,#281d12)}}
+  .cung .top{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;color:var(--muted)}
+  .cung .cname{font-weight:800;color:var(--red);font-size:12.5px}
+  .cung.menh .cname{color:var(--gold)}
+  .cung .than{font-size:9.5px;background:var(--gold);color:#fff;border-radius:6px;padding:0 5px;margin-left:4px}
+  .stars{margin-top:3px;display:flex;flex-direction:column;gap:1px;flex:1}
+  .st{font-size:12px;line-height:1.35;white-space:nowrap}
+  .st.chinh{font-weight:800;font-size:13px;color:var(--ink)}
+  .st.cat{color:var(--green)}
+  .st.hung{color:var(--red2)}
+  .st.trung{color:var(--blue)}
+  .st .hoa{font-size:9px;font-weight:800;color:#fff;background:var(--gold);border-radius:4px;padding:0 3px;margin-left:3px}
+  .st .hoa.ky{background:var(--red2)}
+  .cung .foot{margin-top:auto;display:flex;justify-content:space-between;font-size:10px;color:var(--muted);
+    border-top:1px dotted var(--line);padding-top:3px}
+  .cung .chi{font-weight:800;color:var(--gold);font-size:12px}
+  .tt-mark{position:absolute;right:4px;top:22px;font-size:9px;color:#fff;background:var(--grey);border-radius:5px;padding:0 4px}
+  .center{grid-row:2/4;grid-column:2/4;border:1px solid var(--gold2);border-radius:10px;
+    background:linear-gradient(135deg,#fff8ee,#fbeede);padding:10px;display:flex;flex-direction:column;
+    justify-content:center;gap:3px;font-size:12.5px}
+  @media (prefers-color-scheme: dark){.center{background:linear-gradient(135deg,#2a2013,#231a11)}}
+  .center .big{font-size:16px;font-weight:800;color:var(--red);text-align:center;margin-bottom:4px}
+  .center .row{display:flex;justify-content:space-between;border-bottom:1px dotted var(--line);padding:1px 0}
+  .center .row b{color:var(--gold);text-align:right}
+
+  /* legend */
+  .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px}
+  .legend span{display:inline-flex;align-items:center;gap:4px}
+  .dot{width:10px;height:10px;border-radius:3px;display:inline-block}
+
+  /* accordion */
+  .acc{border:1px solid var(--line);border-radius:10px;margin-bottom:8px;overflow:hidden;background:var(--bg)}
+  .acc>summary{padding:11px 14px;cursor:pointer;font-weight:700;color:var(--ink);list-style:none;
+    display:flex;justify-content:space-between;align-items:center}
+  .acc>summary::-webkit-details-marker{display:none}
+  .acc>summary .mini{font-size:12px;color:var(--muted);font-weight:500}
+  .acc[open]>summary{color:var(--red);border-bottom:1px solid var(--line)}
+  .acc .body{padding:10px 14px 14px;font-size:14px}
+  .tag{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:999px;background:var(--chip);
+    color:var(--muted);margin:2px 4px 2px 0;border:1px solid var(--line)}
+  .tag.chinh{color:var(--red);font-weight:700}
+  .tag.cat{color:var(--green)} .tag.hung{color:var(--red2)}
+  .cach{border-left:3px solid var(--gold);padding:6px 10px;margin:8px 0;background:var(--chip);border-radius:0 8px 8px 0}
+  .cach b{color:var(--red)}
+  .muted{color:var(--muted)} .small{font-size:13px}
+  ul.clean{margin:6px 0;padding-left:20px} ul.clean li{margin:3px 0}
+  .disclaimer{font-size:12px;color:var(--muted);text-align:center;margin-top:18px;line-height:1.5}
+  .hidden{display:none}
+  .err{color:var(--red2);font-size:13px;margin-top:8px}
+  .btn-print{padding:9px 16px;border:1px solid var(--red);background:var(--panel);color:var(--red);
+    border-radius:10px;font-weight:700;cursor:pointer;font-size:14px;white-space:nowrap;box-shadow:var(--shadow)}
+  .btn-print:active{transform:translateY(1px)}
+  .upload-zone{border:2px dashed var(--gold2);border-radius:12px;padding:18px 14px;text-align:center;
+    background:var(--bg);cursor:pointer;transition:.15s;color:var(--muted);font-size:14px}
+  .upload-zone:hover{border-color:var(--gold);background:var(--chip)}
+  .upload-zone b{color:var(--red)}
+  .upload-zone input{display:none}
+  .preview-img{max-width:100%;max-height:360px;border-radius:10px;margin:12px auto 4px;display:block;
+    border:1px solid var(--line);object-fit:contain}
+  .img-actions{display:flex;gap:8px;justify-content:center;margin-top:6px;flex-wrap:wrap}
+  .quiz-q{margin:12px 0}
+  .quiz-q .qt{font-weight:700;font-size:14px;margin-bottom:6px}
+  .opts{display:flex;flex-wrap:wrap;gap:6px}
+  .opts label{margin:0}
+  .opts input{display:none}
+  .opts span{display:inline-block;padding:7px 12px;border:1px solid var(--line);border-radius:999px;
+    background:var(--bg);cursor:pointer;font-size:13px}
+  .opts input:checked + span{background:var(--red);color:#fff;border-color:var(--red)}
+  .reading{background:var(--chip);border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:12px}
+  .reading .ri{border-left:3px solid var(--gold);padding:2px 0 2px 10px;margin:8px 0;font-size:13.5px}
+  .reading .ri b{color:var(--red)}
+  @media print{
+    :root{ --bg:#fff; --bg2:#fff; --panel:#fff; --ink:#1a1512; --muted:#555; --line:#bbb;
+      --red:#8a1f1f; --red2:#b23b2b; --gold:#9a7510; --gold2:#c0a050; --green:#1f7a45; --blue:#245680; --chip:#f4f0e7;}
+    body{background:#fff;color:#1a1512}
+    .tabs,#formCard,header.app .sub,.no-print-card,.no-print,.legend,.hint,.err{display:none !important}
+    #tab-tuong,#tab-kien{display:none !important}
+    header.app{padding:0 0 6px}
+    header.app .logo{font-size:22px}
+    .wrap{max-width:100%;padding:0 4px 8px}
+    .card{box-shadow:none;border:1px solid #ccc;break-inside:avoid;page-break-inside:avoid;margin-bottom:10px}
+    .laso{break-inside:avoid;page-break-inside:avoid}
+    .cung{min-height:118px}
+    details.acc{break-inside:avoid;page-break-inside:avoid}
+    details.acc>summary{color:var(--red)}
+    *{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="app">
+    <div class="logo">Tử Vi <span>·</span> Tướng Số</div>
+    <div class="sub">Lập &amp; luận lá số tử vi · Nhân tướng học — tham khảo văn hoá phương Đông</div>
+  </header>
+
+  <nav class="tabs">
+    <button data-tab="laso" class="active">Lá số tử vi</button>
+    <button data-tab="tuong">Tướng số</button>
+    <button data-tab="kien">Kiến thức</button>
+  </nav>
+
+  <!-- ===== TAB LÁ SỐ ===== -->
+  <section id="tab-laso">
+    <div class="card" id="formCard">
+      <h2 class="sec">Nhập thông tin ngày sinh</h2>
+      <div class="form-grid">
+        <div class="full">
+          <label>Họ và tên</label>
+          <input id="f-name" type="text" placeholder="Nguyễn Văn A" autocomplete="off">
+        </div>
+        <div class="full">
+          <label>Giới tính</label>
+          <div class="seg">
+            <label><input type="radio" name="gt" value="nam" checked><span>Nam</span></label>
+            <label><input type="radio" name="gt" value="nu"><span>Nữ</span></label>
+          </div>
+        </div>
+        <div class="full">
+          <label>Loại lịch nhập</label>
+          <div class="seg">
+            <label><input type="radio" name="lt" value="duong" checked><span>Dương lịch</span></label>
+            <label><input type="radio" name="lt" value="am"><span>Âm lịch</span></label>
+          </div>
+        </div>
+        <div>
+          <label id="lbl-day">Ngày sinh (dương lịch)</label>
+          <input id="f-day" type="number" min="1" max="31" placeholder="Ngày">
+        </div>
+        <div>
+          <label>Tháng</label>
+          <input id="f-month" type="number" min="1" max="12" placeholder="Tháng">
+        </div>
+        <div>
+          <label>Năm sinh</label>
+          <input id="f-year" type="number" min="1900" max="2100" placeholder="VD: 1990">
+        </div>
+        <div>
+          <label>Giờ sinh</label>
+          <select id="f-hour"></select>
+        </div>
+        <div class="full hidden" id="leap-row">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--ink)">
+            <input type="checkbox" id="f-leap" style="width:auto;margin:0"> Sinh vào <b>tháng nhuận</b> (chỉ tích khi tháng âm lịch của bạn là tháng nhuận)
+          </label>
+        </div>
+      </div>
+      <button class="btn" id="btn-go">✦ Lập lá số</button>
+      <div class="err hidden" id="form-err"></div>
+      <div class="hint">Chọn <b>Dương lịch</b> hoặc <b>Âm lịch</b> rồi nhập ngày tháng năm tương ứng. Hệ thống an sao theo phép Tử Vi Đẩu Số (Nam phái); giờ sinh theo múi giờ Việt Nam (GMT+7).</div>
+    </div>
+
+    <div id="result" class="hidden">
+      <div class="card no-print-card" style="display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap">
+        <div class="small muted">Lá số đã sẵn sàng — bạn có thể in hoặc lưu thành PDF.</div>
+        <button class="btn-print" id="btn-print">🖨 In / Lưu PDF</button>
+      </div>
+      <div class="card">
+        <h2 class="sec">Thông tin tổng quát</h2>
+        <div class="info-grid" id="info"></div>
+      </div>
+      <div class="card">
+        <h2 class="sec">Lá số — Thiên bàn 12 cung</h2>
+        <div class="laso" id="laso"></div>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--ink)"></i> Chính tinh</span>
+          <span><i class="dot" style="background:var(--green)"></i> Cát tinh</span>
+          <span><i class="dot" style="background:var(--red2)"></i> Hung tinh</span>
+          <span><i class="dot" style="background:var(--blue)"></i> Phụ/trung tinh</span>
+          <span><i class="dot" style="background:var(--gold)"></i> Hoá L/Q/K · <b style="color:var(--red2)">Kỵ</b></span>
+        </div>
+        <div class="hint">T = cung an Thân · các con số ở góc dưới là khoảng tuổi <b>đại hạn</b>. "Tuần/Triệt" hiển thị ở cung bị án ngữ.</div>
+      </div>
+      <div class="card">
+        <h2 class="sec">Luận giải</h2>
+        <div id="luan"></div>
+      </div>
+      <div class="card">
+        <h2 class="sec">Xem vận hạn theo ngày – tháng – năm</h2>
+        <div class="no-print">
+          <div class="form-grid">
+            <div><label>Ngày (dương lịch)</label><input id="vh-day" type="number" min="1" max="31"></div>
+            <div><label>Tháng</label><input id="vh-month" type="number" min="1" max="12"></div>
+            <div><label>Năm</label><input id="vh-year" type="number" min="1900" max="2100"></div>
+            <div><label>Giờ (tuỳ chọn)</label><select id="vh-hour"></select></div>
+            <div class="full"><button class="btn" id="btn-vh" style="margin-top:4px">🔮 Xem vận hạn</button></div>
+          </div>
+          <div class="err hidden" id="vh-err"></div>
+          <div class="hint">Nhập ngày cần xem theo <b>dương lịch</b> (mặc định là hôm nay). Hệ thống tự đổi sang âm lịch rồi tra Đại hạn → Tiểu hạn (hạn năm) → hạn tháng → hạn ngày.</div>
+        </div>
+        <div id="vh-out" style="margin-top:12px"></div>
+      </div>
+      <div class="disclaimer">Kết quả mang tính tham khảo, giải trí &amp; tìm hiểu văn hoá. Vận mệnh do nhiều yếu tố và nhất là do chính mình — "Đức năng thắng số".</div>
+    </div>
+  </section>
+
+  <!-- ===== TAB TƯỚNG SỐ ===== -->
+  <section id="tab-tuong" class="hidden"></section>
+
+  <!-- ===== TAB KIẾN THỨC ===== -->
+  <section id="tab-kien" class="hidden"></section>
+</div>
+<script>
+/* ============================================================
+   TỬ VI ĐẨU SỐ - ENGINE
+   Lịch âm (Hồ Ngọc Đức) + An sao (theo "Lập và giải tử vi")
+   Thuần JS, không phụ thuộc thư viện. Dùng cho cả test lẫn app.
+   ============================================================ */
+(function (global) {
+  'use strict';
+
+  var CAN = ['Giáp', 'Ất', 'Bính', 'Đinh', 'Mậu', 'Kỷ', 'Canh', 'Tân', 'Nhâm', 'Quý'];
+  var CHI = ['Tý', 'Sửu', 'Dần', 'Mão', 'Thìn', 'Tỵ', 'Ngọ', 'Mùi', 'Thân', 'Dậu', 'Tuất', 'Hợi'];
+  // can âm/dương: dương = chẵn (Giáp,Bính,Mậu,Canh,Nhâm)
+  function canDuong(c) { return c % 2 === 0; }
+  // chi dương = chẵn (Tý,Dần,Thìn,Ngọ,Thân,Tuất)
+
+  function mod(n, m) { return ((n % m) + m) % m; }
+
+  /* -------------------- LỊCH ÂM (Hồ Ngọc Đức) -------------------- */
+  var PI = Math.PI;
+  function INT(d) { return Math.floor(d); }
+  function jdFromDate(dd, mm, yy) {
+    var a = INT((14 - mm) / 12);
+    var y = yy + 4800 - a;
+    var m = mm + 12 * a - 3;
+    var jd = dd + INT((153 * m + 2) / 5) + 365 * y + INT(y / 4) - INT(y / 100) + INT(y / 400) - 32045;
+    if (jd < 2299161) { jd = dd + INT((153 * m + 2) / 5) + 365 * y + INT(y / 4) - 32083; }
+    return jd;
+  }
+  function jdToDate(jd) {
+    var a, b, c, d, e, m, day, month, year;
+    if (jd > 2299160) {
+      a = jd + 32044; b = INT((4 * a + 3) / 146097); c = a - INT((b * 146097) / 4);
+    } else { b = 0; c = jd + 32082; }
+    d = INT((4 * c + 3) / 1461); e = c - INT((1461 * d) / 4); m = INT((5 * e + 2) / 153);
+    day = e - INT((153 * m + 2) / 5) + 1; month = m + 3 - 12 * INT(m / 10); year = b * 100 + d - 4800 + INT(m / 10);
+    return [day, month, year];
+  }
+  function NewMoon(k) {
+    var T = k / 1236.85; var T2 = T * T; var T3 = T2 * T; var dr = PI / 180;
+    var Jd1 = 2415020.75933 + 29.53058868 * k + 0.0001178 * T2 - 0.000000155 * T3;
+    Jd1 = Jd1 + 0.00033 * Math.sin((166.56 + 132.87 * T - 0.009173 * T2) * dr);
+    var M = 359.2242 + 29.10535608 * k - 0.0000333 * T2 - 0.00000347 * T3;
+    var Mpr = 306.0253 + 385.81691806 * k + 0.0107306 * T2 + 0.00001236 * T3;
+    var F = 21.2964 + 390.67050646 * k - 0.0016528 * T2 - 0.00000239 * T3;
+    var C1 = (0.1734 - 0.000393 * T) * Math.sin(M * dr) + 0.0021 * Math.sin(2 * dr * M);
+    C1 = C1 - 0.4068 * Math.sin(Mpr * dr) + 0.0161 * Math.sin(dr * 2 * Mpr);
+    C1 = C1 - 0.0004 * Math.sin(dr * 3 * Mpr);
+    C1 = C1 + 0.0104 * Math.sin(dr * 2 * F) - 0.0051 * Math.sin(dr * (M + Mpr));
+    C1 = C1 - 0.0074 * Math.sin(dr * (M - Mpr)) + 0.0004 * Math.sin(dr * (2 * F + M));
+    C1 = C1 - 0.0004 * Math.sin(dr * (2 * F - M)) - 0.0006 * Math.sin(dr * (2 * F + Mpr));
+    C1 = C1 + 0.0010 * Math.sin(dr * (2 * F - Mpr)) + 0.0005 * Math.sin(dr * (2 * Mpr + M));
+    var deltat;
+    if (T < -11) { deltat = 0.001 + 0.000839 * T + 0.0002261 * T2 - 0.00000845 * T3 - 0.000000081 * T * T3; }
+    else { deltat = -0.000278 + 0.000265 * T + 0.000262 * T2; }
+    return Jd1 + C1 - deltat;
+  }
+  function SunLongitude(jdn) {
+    var T = (jdn - 2451545.0) / 36525; var T2 = T * T; var dr = PI / 180;
+    var M = 357.52910 + 35999.05030 * T - 0.0001559 * T2 - 0.00000048 * T * T2;
+    var L0 = 280.46645 + 36000.76983 * T + 0.0003032 * T2;
+    var DL = (1.914600 - 0.004817 * T - 0.000014 * T2) * Math.sin(dr * M);
+    DL = DL + (0.019993 - 0.000101 * T) * Math.sin(dr * 2 * M) + 0.000290 * Math.sin(dr * 3 * M);
+    var L = L0 + DL; L = L * dr; L = L - PI * 2 * (INT(L / (PI * 2)));
+    return L;
+  }
+  function getSunLongitude(dayNumber, timeZone) { return INT(SunLongitude(dayNumber - 0.5 - timeZone / 24.0) / PI * 6); }
+  function getNewMoonDay(k, timeZone) { return INT(NewMoon(k) + 0.5 + timeZone / 24.0); }
+  function getLunarMonth11(yy, timeZone) {
+    var off = jdFromDate(31, 12, yy) - 2415021.076998695;
+    var k = INT(off / 29.530588853); var nm = getNewMoonDay(k, timeZone);
+    var sunLong = getSunLongitude(nm, timeZone);
+    if (sunLong >= 9) { nm = getNewMoonDay(k - 1, timeZone); }
+    return nm;
+  }
+  function getLeapMonthOffset(a11, timeZone) {
+    var k = INT((a11 - 2415021.076998695) / 29.530588853 + 0.5);
+    var last = 0; var i = 1; var arc = getSunLongitude(getNewMoonDay(k + i, timeZone), timeZone);
+    do { last = arc; i++; arc = getSunLongitude(getNewMoonDay(k + i, timeZone), timeZone); } while (arc !== last && i < 14);
+    return i - 1;
+  }
+  function convertSolar2Lunar(dd, mm, yy, timeZone) {
+    var dayNumber = jdFromDate(dd, mm, yy);
+    var k = INT((dayNumber - 2415021.076998695) / 29.530588853);
+    var monthStart = getNewMoonDay(k + 1, timeZone);
+    if (monthStart > dayNumber) { monthStart = getNewMoonDay(k, timeZone); }
+    var a11 = getLunarMonth11(yy, timeZone); var b11 = a11;
+    var lunarYear;
+    if (a11 >= monthStart) { lunarYear = yy; a11 = getLunarMonth11(yy - 1, timeZone); }
+    else { lunarYear = yy + 1; b11 = getLunarMonth11(yy + 1, timeZone); }
+    var lunarDay = dayNumber - monthStart + 1;
+    var diff = INT((monthStart - a11) / 29);
+    var lunarLeap = 0; var lunarMonth = diff + 11;
+    if (b11 - a11 > 365) {
+      var leapMonthDiff = getLeapMonthOffset(a11, timeZone);
+      if (diff >= leapMonthDiff) { lunarMonth = diff + 10; if (diff === leapMonthDiff) { lunarLeap = 1; } }
+    }
+    if (lunarMonth > 12) { lunarMonth = lunarMonth - 12; }
+    if (lunarMonth >= 11 && diff < 4) { lunarYear -= 1; }
+    return { day: lunarDay, month: lunarMonth, year: lunarYear, leap: lunarLeap, jd: dayNumber };
+  }
+
+  function convertLunar2Solar(lunarDay, lunarMonth, lunarYear, lunarLeap, timeZone) {
+    var a11, b11, off, leapOff, leapMonth, monthStart, k;
+    if (lunarMonth < 11) { a11 = getLunarMonth11(lunarYear - 1, timeZone); b11 = getLunarMonth11(lunarYear, timeZone); }
+    else { a11 = getLunarMonth11(lunarYear, timeZone); b11 = getLunarMonth11(lunarYear + 1, timeZone); }
+    off = lunarMonth - 11; if (off < 0) off += 12;
+    if (b11 - a11 > 365) {
+      leapOff = getLeapMonthOffset(a11, timeZone); leapMonth = leapOff - 2; if (leapMonth < 0) leapMonth += 12;
+      if (lunarLeap !== 0 && lunarMonth !== leapMonth) return [0, 0, 0];
+      else if (lunarLeap !== 0 || off >= leapOff) off += 1;
+    }
+    k = INT(0.5 + (a11 - 2415021.076998695) / 29.530588853);
+    monthStart = getNewMoonDay(k + off, timeZone);
+    return jdToDate(monthStart + lunarDay - 1);
+  }
+
+  /* -------------------- CAN CHI -------------------- */
+  function canChiNam(year) { return { can: mod(year + 6, 10), chi: mod(year + 8, 12) }; }
+  function canChiNgay(jd) { return { can: mod(jd + 9, 10), chi: mod(jd + 1, 12) }; }
+  // Can giờ Tý theo can ngày (Ngũ thử độn)
+  function canGioTy(canNgay) { return mod(canNgay * 2, 10); }
+  function canChiGio(canNgay, chiGio) { return { can: mod(canGioTy(canNgay) + chiGio, 10), chi: chiGio }; }
+  // Can tháng giêng (Dần) theo can năm (Ngũ hổ độn): Giáp/Kỷ->Bính...
+  function canThangGieng(canNam) {
+    var map = { 0: 2, 5: 2, 1: 4, 6: 4, 2: 6, 7: 6, 3: 8, 8: 8, 4: 0, 9: 0 };
+    return map[canNam];
+  }
+  function canChiThang(canNam, thangAm) {
+    var canDan = canThangGieng(canNam);
+    return { can: mod(canDan + (thangAm - 1), 10), chi: mod(thangAm + 1, 12) }; // tháng giêng = Dần(2)
+  }
+
+  /* -------------------- AN SAO -------------------- */
+  // quy chiếu: vị trí = chỉ số chi 0..11 (Tý..Hợi). thuận = +1 (chiều kim đồng hồ trên lá số).
+  function anTuVi(cuc, ngay) {
+    var b = ngay % cuc;
+    var a = (ngay - b) / cuc;
+    var pos;
+    if (b === 0) { pos = 2 + (a - 1); }
+    else {
+      var c = cuc - b; a = a + 1;
+      if (c % 2 === 0) pos = 2 + (a - 1 + c); else pos = 2 + (a - 1 - c);
+    }
+    return mod(pos, 12);
+  }
+
+  var CUC_NAME = { 2: 'Thủy nhị cục', 3: 'Mộc tam cục', 4: 'Kim tứ cục', 5: 'Thổ ngũ cục', 6: 'Hỏa lục cục' };
+  var CUC_HANH = { 2: 'Thủy', 3: 'Mộc', 4: 'Kim', 5: 'Thổ', 6: 'Hỏa' };
+
+  // Cục theo (can năm, chi cung Mệnh) — bảng từ sách
+  function timCuc(canNam, chiMenh) {
+    // nhóm theo cặp chi: Tý/Sửu, Dần/Mão, Thìn/Tỵ, Ngọ/Mùi, Thân/Dậu, Tuất/Hợi
+    var g; // group index 0..5
+    if (chiMenh === 0 || chiMenh === 1) g = 0;
+    else if (chiMenh === 2 || chiMenh === 3) g = 1;
+    else if (chiMenh === 4 || chiMenh === 5) g = 2;
+    else if (chiMenh === 6 || chiMenh === 7) g = 3;
+    else if (chiMenh === 8 || chiMenh === 9) g = 4;
+    else g = 5;
+    // theo nhóm can
+    var tbl;
+    if (canNam === 0 || canNam === 5) tbl = [2, 6, 3, 5, 4, 6];       // Giáp, Kỷ
+    else if (canNam === 1 || canNam === 6) tbl = [6, 5, 4, 3, 2, 5];  // Ất, Canh
+    else if (canNam === 2 || canNam === 7) tbl = [5, 3, 2, 4, 6, 3];  // Bính, Tân
+    else if (canNam === 3 || canNam === 8) tbl = [3, 4, 6, 2, 5, 4];  // Đinh, Nhâm
+    else tbl = [4, 2, 5, 6, 3, 2];                                     // Mậu, Quý
+    return tbl[g];
+  }
+
+  var LOC_TON = { 0: 2, 1: 3, 2: 5, 4: 5, 3: 6, 5: 6, 6: 8, 7: 9, 8: 11, 9: 0 };
+  // Giáp->Dần, Ất->Mão, Bính(2)/Mậu(4)->Tỵ, Đinh(3)/Kỷ(5)->Ngọ, Canh->Thân, Tân->Dậu, Nhâm->Hợi, Quý->Tý
+
+  var VONG_TRANG_SINH = ['Tràng Sinh', 'Mộc Dục', 'Quan Đới', 'Lâm Quan', 'Đế Vượng', 'Suy', 'Bệnh', 'Tử', 'Mộ', 'Tuyệt', 'Thai', 'Dưỡng'];
+  var VONG_LOC_TON = ['Bác Sĩ', 'Lực Sĩ', 'Thanh Long', 'Tiểu Hao', 'Tướng Quân', 'Tấu Thư', 'Phi Liêm', 'Hỷ Thần', 'Bệnh Phù', 'Đại Hao', 'Phục Binh', 'Quan Phủ'];
+  var VONG_THAI_TUE = ['Thái Tuế', 'Thiếu Dương', 'Tang Môn', 'Thiếu Âm', 'Quan Phù', 'Tử Phù', 'Tuế Phá', 'Long Đức', 'Bạch Hổ', 'Phúc Đức', 'Điếu Khách', 'Trực Phù'];
+
+  // Tứ Hóa theo can năm: [Lộc, Quyền, Khoa, Kỵ] là tên sao
+  var TU_HOA = {
+    0: ['Liêm Trinh', 'Phá Quân', 'Vũ Khúc', 'Thái Dương'],
+    1: ['Thiên Cơ', 'Thiên Lương', 'Tử Vi', 'Thái Âm'],
+    2: ['Thiên Đồng', 'Thiên Cơ', 'Văn Xương', 'Liêm Trinh'],
+    3: ['Thái Âm', 'Thiên Đồng', 'Thiên Cơ', 'Cự Môn'],
+    4: ['Tham Lang', 'Thái Âm', 'Hữu Bật', 'Thiên Cơ'],
+    5: ['Vũ Khúc', 'Tham Lang', 'Thiên Lương', 'Văn Khúc'],
+    6: ['Thái Dương', 'Vũ Khúc', 'Thiên Đồng', 'Thái Âm'],
+    7: ['Thiên Lương', 'Tử Vi', 'Thiên Phủ', 'Vũ Khúc'],
+    8: ['Thiên Lương', 'Tử Vi', 'Tả Phù', 'Vũ Khúc'],
+    9: ['Phá Quân', 'Cự Môn', 'Thái Âm', 'Tham Lang']
+  };
+  // (Kỷ: Vũ Khúc, Tham Lang, Thiên Lương, Văn Khúc) đã đặt ở index 5; Mậu(4) & Nhâm(8) theo phái phổ biến.
+
+  var KHOI_VIET = {
+    0: [1, 7], 4: [1, 7],   // Giáp, Mậu: Sửu-Mùi
+    1: [0, 8], 5: [0, 8],   // Ất, Kỷ: Tý-Thân
+    6: [6, 2], 7: [6, 2],   // Canh, Tân: Ngọ-Dần
+    2: [11, 9], 3: [11, 9], // Bính, Đinh: Hợi-Dậu
+    8: [3, 5], 9: [3, 5]    // Nhâm, Quý: Mão-Tỵ
+  };
+
+  function tamHopGroup(chi) {
+    // trả về nhóm tam hợp: 0=Dần Ngọ Tuất, 1=Thân Tý Thìn, 2=Tỵ Dậu Sửu, 3=Hợi Mão Mùi
+    if (chi === 2 || chi === 6 || chi === 10) return 0;
+    if (chi === 8 || chi === 0 || chi === 4) return 1;
+    if (chi === 5 || chi === 9 || chi === 1) return 2;
+    return 3;
+  }
+
+  function anSao(info) {
+    // info: {gioChi, ngay, thang, thangNhuan, canNam, chiNam, gioiTinh:'nam'|'nu'}
+    var gio = info.gioChi, ngay = info.ngay, thang = info.thang;
+    var canNam = info.canNam, chiNam = info.chiNam;
+    var duongNam = canDuong(canNam); // dương nam/nữ dựa vào CAN năm (âm dương của năm)
+    var nam = info.gioiTinh === 'nam';
+    // chiều an vòng: Dương Nam & Âm Nữ -> thuận ; Âm Nam & Dương Nữ -> nghịch
+    var amDuongThuanLy = (duongNam && nam) || (!duongNam && !nam);
+    var sao = {}; // tên sao -> vị trí (chi index)
+    function put(name, pos) { sao[name] = mod(pos, 12); }
+
+    // An Mệnh & Thân
+    var viTriThang = mod(2 + (thang - 1), 12); // Dần=2 là tháng giêng
+    var cungMenh = mod(viTriThang - gio, 12);
+    var cungThan = mod(viTriThang + gio, 12);
+
+    // 12 cung (thuận từ Mệnh)
+    var TEN_CUNG = ['Mệnh', 'Phụ Mẫu', 'Phúc Đức', 'Điền Trạch', 'Quan Lộc', 'Nô Bộc', 'Thiên Di', 'Tật Ách', 'Tài Bạch', 'Tử Tức', 'Phu Thê', 'Huynh Đệ'];
+    var cungTen = {}; // chi index -> tên cung
+    for (var i = 0; i < 12; i++) { cungTen[mod(cungMenh + i, 12)] = TEN_CUNG[i]; }
+
+    // Cục
+    var cuc = timCuc(canNam, cungMenh);
+
+    // Vòng Tử Vi
+    var tuvi = anTuVi(cuc, ngay);
+    put('Tử Vi', tuvi);
+    put('Thiên Cơ', tuvi - 1);
+    put('Thái Dương', tuvi - 3);
+    put('Vũ Khúc', tuvi - 4);
+    put('Thiên Đồng', tuvi - 5);
+    put('Liêm Trinh', tuvi - 8);
+    // Vòng Thiên Phủ
+    var tphu = mod(4 - tuvi, 12);
+    put('Thiên Phủ', tphu);
+    put('Thái Âm', tphu + 1);
+    put('Tham Lang', tphu + 2);
+    put('Cự Môn', tphu + 3);
+    put('Thiên Tướng', tphu + 4);
+    put('Thiên Lương', tphu + 5);
+    put('Thất Sát', tphu + 6);
+    put('Phá Quân', tphu + 10);
+
+    // Vòng Tràng Sinh
+    var tsStart; var ch = CUC_HANH[cuc];
+    if (ch === 'Hỏa') tsStart = 2; else if (ch === 'Thủy' || ch === 'Thổ') tsStart = 8; else if (ch === 'Kim') tsStart = 5; else tsStart = 11;
+    var tsThuan = amDuongThuanLy;
+    for (var t = 0; t < 12; t++) { put(VONG_TRANG_SINH[t], tsThuan ? tsStart + t : tsStart - t); }
+
+    // Lộc Tồn, Kình Dương, Đà La
+    var loc = LOC_TON[canNam];
+    put('Lộc Tồn', loc);
+    put('Kình Dương', loc + 1);
+    put('Đà La', loc - 1);
+    // Vòng Lộc Tồn (Bác Sĩ...)
+    var blThuan = amDuongThuanLy;
+    for (var b = 0; b < 12; b++) { put(VONG_LOC_TON[b], blThuan ? loc + b : loc - b); }
+    // Quốc Ấn (thuận 8 từ Lộc Tồn), Đường Phù (nghịch 7)
+    put('Quốc Ấn', loc + 8);
+    put('Đường Phù', loc - 7);
+
+    // Vòng Thái Tuế (luôn thuận từ chi năm)
+    for (var a = 0; a < 12; a++) { put(VONG_THAI_TUE[a], chiNam + a); }
+    put('Thiên Không', chiNam + 1);
+
+    // Văn Xương / Văn Khúc theo giờ
+    put('Văn Khúc', 4 + gio);
+    put('Văn Xương', 10 - gio);
+    // Thái Phụ / Phong Cáo (từ Văn Khúc +2 / -2)
+    put('Thái Phụ', (4 + gio) + 2);
+    put('Phong Cáo', (4 + gio) - 2);
+
+    // Tả Phù / Hữu Bật theo tháng
+    put('Tả Phù', 4 + (thang - 1));
+    put('Hữu Bật', 10 - (thang - 1));
+
+    // Tam Thai / Bát Tọa
+    put('Tam Thai', (4 + (thang - 1)) + (ngay - 1));       // từ Tả Phù thuận theo ngày
+    put('Bát Tọa', (10 - (thang - 1)) - (ngay - 1));       // từ Hữu Bật nghịch theo ngày
+
+    // Ân Quang / Thiên Quý
+    put('Ân Quang', (10 - gio) + (ngay - 1) - 1);          // từ Văn Xương thuận ngày, lùi 1
+    put('Thiên Quý', (4 + gio) - (ngay - 1) + 1);          // từ Văn Khúc nghịch ngày, lùi 1 (ngược)
+
+    // Long Trì / Phượng Các theo năm
+    put('Long Trì', 4 + chiNam);
+    put('Phượng Các', 10 - chiNam);
+    put('Giải Thần', 10 - chiNam); // đồng cung Phượng Các
+
+    // Thiên Khôi / Thiên Việt
+    var kv = KHOI_VIET[canNam];
+    put('Thiên Khôi', kv[0]); put('Thiên Việt', kv[1]);
+
+    // Thiên Đức / Nguyệt Đức
+    put('Thiên Đức', 9 + chiNam); put('Nguyệt Đức', 5 + chiNam);
+
+    // Thiên Khốc / Thiên Hư
+    put('Thiên Hư', 6 + chiNam); put('Thiên Khốc', 6 - chiNam);
+
+    // Thiên Mã, Đào Hoa, Hồng Loan, Thiên Hỷ, Hoa Cái, Kiếp Sát, Cô Thần, Quả Tú
+    var g = tamHopGroup(chiNam);
+    var ma = [8, 2, 11, 5][g];       // Dần/Ngọ/Tuất->Thân, Thân/Tý/Thìn->Dần, Tỵ/Dậu/Sửu->Hợi, Hợi/Mão/Mùi->Tỵ
+    put('Thiên Mã', ma);
+    var dao = [3, 9, 6, 0][g];
+    put('Đào Hoa', dao);
+    put('Hồng Loan', mod(3 - chiNam, 12));
+    put('Thiên Hỷ', mod(3 - chiNam + 6, 12));
+    var hoaCai = [10, 4, 1, 7][g];
+    put('Hoa Cái', hoaCai);
+    put('Kiếp Sát', [11, 5, 2, 8][g]); // tứ sinh theo tam hợp (Dần/Ngọ/Tuất->Hợi...)
+    var coThan, quaTu;
+    // Cô Thần theo phương: Hợi Tý Sửu->Dần ; Dần Mão Thìn->Tỵ ; Tỵ Ngọ Mùi->Thân ; Thân Dậu Tuất->Hợi
+    if (chiNam === 11 || chiNam === 0 || chiNam === 1) { coThan = 2; quaTu = 10; }
+    else if (chiNam === 2 || chiNam === 3 || chiNam === 4) { coThan = 5; quaTu = 1; }
+    else if (chiNam === 5 || chiNam === 6 || chiNam === 7) { coThan = 8; quaTu = 4; }
+    else { coThan = 11; quaTu = 7; }
+    put('Cô Thần', coThan); put('Quả Tú', quaTu);
+
+    // Phá Toái
+    var pt;
+    if (chiNam === 0 || chiNam === 6 || chiNam === 3 || chiNam === 9) pt = 5;     // tứ vượng (Tý Ngọ Mão Dậu) -> Tỵ
+    else if (chiNam === 2 || chiNam === 8 || chiNam === 5 || chiNam === 11) pt = 9; // tứ sinh -> Dậu
+    else pt = 1;                                                                    // tứ mộ -> Sửu
+    put('Phá Toái', pt);
+
+    // Địa Không / Địa Kiếp theo giờ (khởi Hợi)
+    put('Địa Kiếp', 11 + gio);
+    put('Địa Không', 11 - gio);
+
+    // Hỏa Tinh / Linh Tinh
+    var hl = anHoaLinh(g, amDuongThuanLy, gio);
+    put('Hỏa Tinh', hl.hoa); put('Linh Tinh', hl.linh);
+
+    // Thiên Thương (Nô Bộc), Thiên Sứ (Tật Ách) — theo tên cung
+    var cungNo, cungTat;
+    for (var cc = 0; cc < 12; cc++) { if (cungTen[cc] === 'Nô Bộc') cungNo = cc; if (cungTen[cc] === 'Tật Ách') cungTat = cc; }
+    put('Thiên Thương', cungNo); put('Thiên Sứ', cungTat);
+
+    // Thiên Hình, Thiên Riêu, Thiên Y, Thiên Giải theo tháng
+    put('Thiên Hình', mod(9 + (thang - 1), 12));   // khởi Dậu(9) tháng giêng thuận
+    put('Thiên Riêu', mod(1 + (thang - 1), 12));   // khởi Sửu(1)
+    put('Thiên Y', mod(1 + (thang - 1), 12));
+    put('Thiên Giải', mod(8 + (thang - 1), 12));   // khởi Thân(8)
+
+    // Đẩu Quân (từ Thái Tuế, tháng giêng nghịch đến tháng, rồi... ) — khởi tại chi năm tháng giêng nghịch
+    put('Đẩu Quân', mod(chiNam - (thang - 1) + (gio), 12)); // xấp xỉ: Thái Tuế nghịch tháng, thuận giờ
+
+    // Tứ Hóa
+    var th = TU_HOA[canNam];
+    var hoaTags = {}; // tên sao -> ['Lộc'|'Quyền'|'Khoa'|'Kỵ']
+    var labels = ['Lộc', 'Quyền', 'Khoa', 'Kỵ'];
+    for (var h = 0; h < 4; h++) {
+      var starName = th[h];
+      if (sao[starName] !== undefined) {
+        if (!hoaTags[starName]) hoaTags[starName] = [];
+        hoaTags[starName].push(labels[h]);
+      }
+    }
+
+    // Tuần / Triệt (nằm giữa 2 cung)
+    var tuan = anTuan(canNam, chiNam);
+    var triet = anTriet(canNam);
+
+    return {
+      cungMenh: cungMenh, cungThan: cungThan, cungTen: cungTen,
+      cuc: cuc, cucName: CUC_NAME[cuc], cucHanh: CUC_HANH[cuc],
+      sao: sao, hoaTags: hoaTags, tuan: tuan, triet: triet,
+      duongNam: duongNam, amDuongThuanLy: amDuongThuanLy
+    };
+  }
+
+  function anHoaLinh(group, thuanLy, gio) {
+    // group: 0 Dần Ngọ Tuất, 1 Thân Tý Thìn, 2 Tỵ Dậu Sửu, 3 Hợi Mão Mùi
+    // thuanLy = (Dương Nam | Âm Nữ)
+    var hoaStart, linhStart, hoaThuan, linhThuan;
+    if (group === 0) { hoaStart = 1; linhStart = 3; }        // Sửu / Mão
+    else if (group === 1) { hoaStart = 2; linhStart = 10; }   // Dần / Tuất
+    else if (group === 2) { hoaStart = 3; linhStart = 10; }   // Mão / Tuất
+    else { hoaStart = 9; linhStart = 10; }                    // Dậu / Tuất
+    if (thuanLy) { hoaThuan = true; linhThuan = false; }
+    else { hoaThuan = false; linhThuan = true; }
+    var hoa = mod(hoaThuan ? hoaStart + gio : hoaStart - gio, 12);
+    var linh = mod(linhThuan ? linhStart + gio : linhStart - gio, 12);
+    return { hoa: hoa, linh: linh };
+  }
+
+  function anTuan(canNam, chiNam) {
+    var k = mod(9 - canNam, 10);
+    var chiQuy = mod(chiNam + k, 12);
+    var a = mod(chiQuy + 1, 12), b = mod(chiQuy + 2, 12);
+    return [a, b];
+  }
+  function anTriet(canNam) {
+    var map = { 0: [8, 9], 5: [8, 9], 1: [6, 7], 6: [6, 7], 2: [4, 5], 7: [4, 5], 3: [2, 3], 8: [2, 3], 4: [0, 1], 9: [0, 1] };
+    return map[canNam];
+  }
+
+  /* -------------------- ĐẠI HẠN / TIỂU HẠN -------------------- */
+  function daiHan(cuc, cungMenh, amDuongThuanLy) {
+    // bắt đầu tuổi = cuc; mỗi cung 10 năm; thuận nếu amDuongThuanLy
+    var res = {}; // chi index -> {start,end}
+    for (var i = 0; i < 12; i++) {
+      var pos = amDuongThuanLy ? mod(cungMenh + i, 12) : mod(cungMenh - i, 12);
+      var start = cuc + i * 10;
+      res[pos] = { start: start, end: start + 9 };
+    }
+    return res;
+  }
+  function tieuHan(chiNam, gioiTinh) {
+    // tuổi khởi: Dần Ngọ Tuất->Thìn(4); Thân Tý Thìn->Tuất(10); Tỵ Dậu Sửu->Mùi(7); Hợi Mão Mùi->Sửu(1)
+    var g = tamHopGroup(chiNam);
+    // g: 0=Dần Ngọ Tuất, 1=Thân Tý Thìn, 2=Tỵ Dậu Sửu, 3=Hợi Mão Mùi
+    // Dần Ngọ Tuất->Thìn(4); Thân Tý Thìn->Tuất(10); Tỵ Dậu Sửu->Mùi(7); Hợi Mão Mùi->Sửu(1)
+    var start = [4, 10, 7, 1][g];
+    var nam = gioiTinh === 'nam';
+    var res = {}; // chi index -> tuổi âm bắt đầu (1,13,25...) ; nam thuận, nữ nghịch
+    for (var i = 0; i < 12; i++) {
+      var pos = nam ? mod(start + i, 12) : mod(start - i, 12);
+      res[pos] = i + 1; // tuổi 1 tại start, 2...; lặp lại +12
+    }
+    return res;
+  }
+
+  // Vận hạn tại một thời điểm (theo ngày/tháng/năm ÂM lịch)
+  function vanHanTai(r, lunarYear, lunarMonth, lunarDay, gioChi) {
+    var tuoi = lunarYear - r.lunar.year + 1; // âm tuổi (năm sinh = 1 tuổi)
+    // Đại hạn
+    var dhCung = null, dhRange = null;
+    for (var p = 0; p < 12; p++) {
+      var d = r.daiHan[p];
+      if (d && tuoi >= d.start && tuoi <= d.end) { dhCung = p; dhRange = d; break; }
+    }
+    // Tiểu hạn (hạn năm)
+    var g = tamHopGroup(r.canChi.nam.chi);
+    var start = [4, 10, 7, 1][g];
+    var nam = r.input.gioiTinh === 'nam';
+    var thCung = null, thangCung = null, ngayCung = null, gioCung = null;
+    if (tuoi >= 1) {
+      var off = mod(tuoi - 1, 12);
+      thCung = nam ? mod(start + off, 12) : mod(start - off, 12);
+      if (lunarMonth) {
+        thangCung = mod(thCung + (lunarMonth - 1), 12);     // tháng giêng tại cung hạn năm, thuận
+        if (lunarDay) {
+          ngayCung = mod(thangCung - (lunarDay - 1), 12);   // ngày 1 tại cung hạn tháng, nghịch
+          if (gioChi != null) gioCung = mod(ngayCung + gioChi, 12); // giờ Tý tại cung hạn ngày, thuận
+        }
+      }
+    }
+    var ccYear = canChiNam(lunarYear);
+    return {
+      tuoi: tuoi,
+      daiHan: { cung: dhCung, range: dhRange },
+      tieuHan: { cung: thCung, can: ccYear.can, chi: ccYear.chi, year: lunarYear, namTuoi: ccYear.chi === r.canChi.nam.chi },
+      hanThang: { cung: thangCung, month: lunarMonth },
+      hanNgay: { cung: ngayCung, day: lunarDay },
+      hanGio: { cung: gioCung, gioChi: (gioChi == null ? null : gioChi) }
+    };
+  }
+
+  /* -------------------- GIỜ theo đồng hồ -------------------- */
+  function gioToChi(hour) {
+    // hour 0..23 -> chi index. Tý = 23-1
+    if (hour === 23 || hour === 0) return 0;
+    return Math.floor((hour + 1) / 2) % 12;
+  }
+
+  /* -------------------- API chính -------------------- */
+  function lapLaSo(input) {
+    // input: {name, gioiTinh, ngay, thang, nam, gioChi (0..11)} theo DƯƠNG LỊCH; hoặc isLunar:true
+    var lunar;
+    if (input.isLunar) {
+      var sol = convertLunar2Solar(input.ngay, input.thang, input.nam, input.leap ? 1 : 0, 7);
+      if (!sol[0]) { throw new Error('Ngày âm lịch không hợp lệ (có thể năm đó không có tháng nhuận này).'); }
+      var jdL = jdFromDate(sol[0], sol[1], sol[2]);
+      lunar = { day: input.ngay, month: input.thang, year: input.nam, leap: input.leap ? 1 : 0, jd: jdL, solar: sol };
+    } else {
+      lunar = convertSolar2Lunar(input.ngay, input.thang, input.nam, 7);
+      lunar.solar = [input.ngay, input.thang, input.nam];
+    }
+    var ccNam = canChiNam(lunar.year);
+    var ccNgay = canChiNgay(lunar.jd);
+    var ccThang = canChiThang(ccNam.can, lunar.month);
+    var ccGio = canChiGio(ccNgay.can, input.gioChi);
+
+    // tháng dùng để an sao (xử lý tháng nhuận: >= rằm tính tháng sau)
+    var thangAn = lunar.month;
+    if (lunar.leap && lunar.day >= 15) { thangAn = lunar.month + 1; if (thangAn > 12) thangAn = 1; }
+
+    var as = anSao({
+      gioChi: input.gioChi, ngay: lunar.day, thang: thangAn,
+      canNam: ccNam.can, chiNam: ccNam.chi, gioiTinh: input.gioiTinh
+    });
+
+    var dh = daiHan(as.cuc, as.cungMenh, as.amDuongThuanLy);
+    var th = tieuHan(ccNam.chi, input.gioiTinh);
+
+    return {
+      input: input, lunar: lunar,
+      canChi: { nam: ccNam, thang: ccThang, ngay: ccNgay, gio: ccGio },
+      anSao: as, daiHan: dh, tieuHan: th,
+      CHI: CHI, CAN: CAN
+    };
+  }
+
+  var engine = {
+    CAN: CAN, CHI: CHI, mod: mod,
+    jdFromDate: jdFromDate, jdToDate: jdToDate, convertSolar2Lunar: convertSolar2Lunar, convertLunar2Solar: convertLunar2Solar,
+    canChiNam: canChiNam, canChiNgay: canChiNgay, canChiThang: canChiThang, canChiGio: canChiGio,
+    anTuVi: anTuVi, timCuc: timCuc, anSao: anSao, anTuan: anTuan, anTriet: anTriet,
+    gioToChi: gioToChi, lapLaSo: lapLaSo, daiHan: daiHan, tieuHan: tieuHan, vanHanTai: vanHanTai,
+    canDuong: canDuong
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = engine;
+  global.TuViEngine = engine;
+})(typeof window !== 'undefined' ? window : this);
+</script>
+<script>
+/* ============================================================
+   DỮ LIỆU LUẬN GIẢI TỬ VI & TƯỚNG SỐ
+   Biên soạn từ: "Lập và giải tử vi", "Tử vi hàm số",
+   "Tử vi tổng hợp" và kiến thức tử vi - tướng số phổ thông.
+   Mang tính tham khảo văn hoá, KHÔNG phải lời khuyên tuyệt đối.
+   ============================================================ */
+window.TuViData = (function () {
+
+  // Phân loại & tính chất các sao
+  var SAO = {
+    // --- 14 CHÍNH TINH ---
+    'Tử Vi':      { loai: 'chinh', hanh: 'Thổ', tt: 'Đế tinh, chủ quyền quý, phúc thọ; đứng đầu các sao.' },
+    'Thiên Cơ':   { loai: 'chinh', hanh: 'Mộc', tt: 'Sao của trí tuệ, mưu lược, khéo léo, hay thay đổi.' },
+    'Thái Dương':  { loai: 'chinh', hanh: 'Hỏa', tt: 'Mặt trời - chủ quan lộc, danh vọng, cha và chồng/con trai.' },
+    'Vũ Khúc':    { loai: 'chinh', hanh: 'Kim', tt: 'Tài tinh - chủ tiền bạc, quyết đoán, cương nghị.' },
+    'Thiên Đồng':  { loai: 'chinh', hanh: 'Thủy', tt: 'Phúc tinh - ôn hoà, hưởng thụ, tình cảm, an nhàn.' },
+    'Liêm Trinh':  { loai: 'chinh', hanh: 'Hỏa', tt: 'Tù/đào hoa tinh - cứng cỏi, lễ nghi, có tài cũng dễ thị phi.' },
+    'Thiên Phủ':   { loai: 'chinh', hanh: 'Thổ', tt: 'Kho tàng, tài lộc, điền trạch; ôn hậu, biết tích luỹ.' },
+    'Thái Âm':    { loai: 'chinh', hanh: 'Thủy', tt: 'Mặt trăng - chủ tài, điền trạch, mẹ và vợ/con gái; dịu dàng.' },
+    'Tham Lang':   { loai: 'chinh', hanh: 'Mộc', tt: 'Đào hoa, dục vọng, giao tế, đa tài đa nghệ, hoạch phát.' },
+    'Cự Môn':     { loai: 'chinh', hanh: 'Thủy', tt: 'Khẩu thiệt tinh - ăn nói, nghi ngờ, thị phi, hợp nghề miệng lưỡi.' },
+    'Thiên Tướng':  { loai: 'chinh', hanh: 'Thủy', tt: 'Ấn tinh - trung hậu, phong nhã, giúp người, chủ về chức.' },
+    'Thiên Lương':  { loai: 'chinh', hanh: 'Mộc', tt: 'Phúc/ấm tinh - từ thiện, che chở, hợp y - giáo - tôn giáo.' },
+    'Thất Sát':    { loai: 'chinh', hanh: 'Kim', tt: 'Tướng tinh - uy mãnh, quyết liệt, chủ về võ nghiệp, biến động.' },
+    'Phá Quân':    { loai: 'chinh', hanh: 'Thủy', tt: 'Hao tinh - phá cũ lập mới, mạnh mẽ, phiêu lưu, dễ hao tổn.' },
+    // --- CÁT TINH / TRUNG TINH TỐT ---
+    'Văn Xương':   { loai: 'cat', hanh: 'Kim', tt: 'Văn tinh - học hành, thi cử, văn chương, bằng cấp.' },
+    'Văn Khúc':   { loai: 'cat', hanh: 'Thủy', tt: 'Văn tinh - tài hoa, khéo nói, nghệ thuật, thi cử.' },
+    'Tả Phù':     { loai: 'cat', hanh: 'Thổ', tt: 'Phụ tá quý nhân - giúp đỡ ngầm, tăng phúc lực.' },
+    'Hữu Bật':    { loai: 'cat', hanh: 'Thổ', tt: 'Phụ tá quý nhân - trợ giúp, hợp lực với Tả Phù.' },
+    'Thiên Khôi':  { loai: 'cat', hanh: 'Hỏa', tt: 'Quý nhân ban ngày - được người trên nâng đỡ.' },
+    'Thiên Việt':  { loai: 'cat', hanh: 'Hỏa', tt: 'Quý nhân ban đêm - gặp may, có người giúp.' },
+    'Lộc Tồn':    { loai: 'cat', hanh: 'Thổ', tt: 'Tước lộc - tiền của, bổng lộc, dành dụm, trường thọ.' },
+    'Thiên Mã':    { loai: 'cat', hanh: 'Hỏa', tt: 'Dịch mã - di chuyển, đi xa, năng động; gặp Lộc là "Lộc Mã".' },
+    'Hóa Lộc':    { loai: 'cat', hanh: '', tt: 'May mắn về tài lộc, việc mưu cầu dễ thành.' },
+    'Hóa Quyền':   { loai: 'cat', hanh: '', tt: 'Quyền uy, thăng tiến, nắm việc, được nể trọng.' },
+    'Hóa Khoa':    { loai: 'cat', hanh: '', tt: 'Khoa bảng, danh tiếng, thi cử đỗ đạt, quý nhân.' },
+    'Long Trì':    { loai: 'cat', hanh: 'Thủy', tt: 'Cát tinh - thông minh, khéo léo, thi cử tốt (với Phượng Các).' },
+    'Phượng Các':  { loai: 'cat', hanh: 'Thổ', tt: 'Cát tinh - dung mạo đẹp, danh giá, cặp với Long Trì.' },
+    'Tam Thai':    { loai: 'cat', hanh: 'Mộc', tt: 'Tăng chức tước, quý hiển (cặp với Bát Tọa).' },
+    'Bát Tọa':    { loai: 'cat', hanh: 'Mộc', tt: 'Địa vị, chỗ ngồi, danh phận.' },
+    'Ân Quang':    { loai: 'cat', hanh: 'Mộc', tt: 'Được ban ơn, khen thưởng, quý nhân chiếu cố.' },
+    'Thiên Quý':   { loai: 'cat', hanh: 'Thổ', tt: 'Quý hiển, được trọng dụng.' },
+    'Thai Phụ':    { loai: 'cat', hanh: 'Kim', tt: 'Phụ tá văn tinh, tăng phẩm trật.' },
+    'Phong Cáo':   { loai: 'cat', hanh: 'Thổ', tt: 'Sắc phong, bằng khen, danh dự.' },
+    'Thiên Phúc':  { loai: 'cat', hanh: 'Thổ', tt: 'Phúc lộc, được che chở, hoá giải tai ương.' },
+    'Thiên Quan':  { loai: 'cat', hanh: 'Hỏa', tt: 'Quan tước, được đề bạt.' },
+    'Thiên Đức':   { loai: 'cat', hanh: 'Hỏa', tt: 'Phúc đức, hoá giải hung hoạ.' },
+    'Nguyệt Đức':  { loai: 'cat', hanh: 'Thổ', tt: 'Phúc đức, nhân hậu, cứu giải.' },
+    'Quốc Ấn':    { loai: 'cat', hanh: 'Thổ', tt: 'Ấn tín, quyền hành, chức vụ.' },
+    'Đào Hoa':    { loai: 'cat', hanh: 'Mộc', tt: 'Duyên dáng, hấp dẫn khác giới; dễ vướng tình cảm.' },
+    'Hồng Loan':   { loai: 'cat', hanh: 'Thủy', tt: 'Hỉ sự, hôn nhân, sắc đẹp; hợp cưới hỏi.' },
+    'Thiên Hỷ':    { loai: 'cat', hanh: 'Thủy', tt: 'Tin vui, con cái, hỉ sự.' },
+    'Giải Thần':   { loai: 'cat', hanh: '', tt: 'Hoá giải tai ách, chuyển hung thành cát.' },
+    'Thiên Giải':  { loai: 'cat', hanh: '', tt: 'Giải trừ bệnh tật, kiện tụng.' },
+    'Tràng Sinh':  { loai: 'cat', hanh: 'Thủy', tt: 'Khởi đầu, sinh sôi, sức sống, nền tảng tốt.' },
+    'Đế Vượng':    { loai: 'cat', hanh: 'Thủy', tt: 'Cực thịnh, tiến phát, hưng vượng.' },
+    'Lâm Quan':    { loai: 'cat', hanh: '', tt: 'Lên chức, thành đạt, vào vận tốt.' },
+    'Quan Đới':    { loai: 'cat', hanh: '', tt: 'Mũ áo, khởi sắc về danh vị.' },
+    'Dưỡng':     { loai: 'cat', hanh: 'Hỏa', tt: 'Nuôi dưỡng, chuẩn bị, được bồi đắp.' },
+    // --- HUNG TINH / SÁT TINH ---
+    'Kình Dương':  { loai: 'hung', hanh: 'Kim', tt: 'Hình khắc, cương bạo; đắc địa thành uy quyền, hãm thì tai hoạ.' },
+    'Đà La':     { loai: 'hung', hanh: 'Kim', tt: 'Trì trệ, vướng mắc, phiền não dây dưa.' },
+    'Hỏa Tinh':   { loai: 'hung', hanh: 'Hỏa', tt: 'Nóng nảy, bất ngờ, tai nạn do lửa/nhiệt; hợp võ.' },
+    'Linh Tinh':   { loai: 'hung', hanh: 'Hỏa', tt: 'Âm hoả - buồn phiền, cô độc, biến cố ngầm.' },
+    'Địa Không':   { loai: 'hung', hanh: 'Hỏa', tt: 'Trống rỗng, hao tán, mơ mộng, thành bại thất thường.' },
+    'Địa Kiếp':   { loai: 'hung', hanh: 'Hỏa', tt: 'Cướp đoạt, hao của, trắc trở, phá tán.' },
+    'Hóa Kỵ':     { loai: 'hung', hanh: 'Thủy', tt: 'Trở ngại, thị phi, ghen ghét, việc dễ hỏng.' },
+    'Thiên Hình':  { loai: 'hung', hanh: 'Hỏa', tt: 'Hình pháp, kỷ luật, phẫu thuật, kiện tụng; hợp pháp - y.' },
+    'Thiên Riêu':  { loai: 'hung', hanh: 'Thủy', tt: 'Đa tình, mê đắm, bệnh ngầm; dễ vướng tình ái.' },
+    'Thiên Y':    { loai: 'trung', hanh: 'Thủy', tt: 'Thuốc thang, bệnh tật, cũng chủ khéo chữa bệnh.' },
+    'Kiếp Sát':   { loai: 'hung', hanh: 'Hỏa', tt: 'Tai hoạ bất ngờ, mất mát, trộm cướp.' },
+    'Cô Thần':    { loai: 'hung', hanh: 'Thổ', tt: 'Cô đơn, lạnh lẽo tình cảm (nam dễ ảnh hưởng).' },
+    'Quả Tú':     { loai: 'hung', hanh: 'Thổ', tt: 'Cô quả, lẻ loi (nữ dễ ảnh hưởng).' },
+    'Phá Toái':   { loai: 'hung', hanh: 'Hỏa', tt: 'Đổ vỡ, dở dang, hao tổn vặt.' },
+    'Thiên Không':  { loai: 'hung', hanh: 'Hỏa', tt: 'Hư không, mưu sự hụt hẫng, cản trở.' },
+    'Thái Tuế':   { loai: 'hung', hanh: 'Hỏa', tt: 'Khẩu thiệt, kiện cáo, ngang trái trong năm tuổi.' },
+    'Tang Môn':   { loai: 'hung', hanh: 'Mộc', tt: 'Tang chế, buồn phiền, chia ly.' },
+    'Bạch Hổ':    { loai: 'hung', hanh: 'Kim', tt: 'Tang thương, máu me, tai nạn; cũng chủ uy quyền.' },
+    'Điếu Khách':  { loai: 'hung', hanh: 'Hỏa', tt: 'Thị phi, tai tiếng từ xa.' },
+    'Tuế Phá':    { loai: 'hung', hanh: 'Hỏa', tt: 'Phá tán, xung khắc, hao tổn.' },
+    'Đại Hao':    { loai: 'hung', hanh: 'Hỏa', tt: 'Hao tán lớn về tiền của.' },
+    'Tiểu Hao':   { loai: 'hung', hanh: 'Hỏa', tt: 'Hao tán nhỏ, chi tiêu vặt.' },
+    'Thiên Khốc':  { loai: 'hung', hanh: 'Kim', tt: 'Khóc lóc, u buồn, mất mát.' },
+    'Thiên Hư':    { loai: 'hung', hanh: 'Thổ', tt: 'Hư hao, trống trải, lo nghĩ.' },
+    'Thiên Thương': { loai: 'hung', hanh: 'Thủy', tt: 'Tổn thương, hao tổn (luôn ở cung Nô Bộc).' },
+    'Thiên Sứ':   { loai: 'hung', hanh: 'Thủy', tt: 'Bệnh tật, tai ách (luôn ở cung Tật Ách).' },
+    'Bệnh':      { loai: 'hung', hanh: 'Hỏa', tt: 'Đau ốm, suy yếu.' },
+    'Tử':       { loai: 'hung', hanh: 'Kim', tt: 'Kết thúc, suy tàn một giai đoạn.' },
+    'Mộ':       { loai: 'hung', hanh: 'Thổ', tt: 'Thu tàng, chôn giấu; gặp cát thì tích của.' },
+    'Tuyệt':     { loai: 'hung', hanh: '', tt: 'Cùng tận, hết vận một chặng.' },
+    'Suy':      { loai: 'hung', hanh: '', tt: 'Suy giảm, xuống dốc nhẹ.' },
+    // trung tinh thường
+    'Mộc Dục':    { loai: 'trung', hanh: 'Thủy', tt: 'Tắm gội - đào hoa nhẹ, thay đổi.' },
+    'Thai':      { loai: 'trung', hanh: 'Thổ', tt: 'Thai nghén, hình thành, khởi sự mới.' },
+    'Bác Sĩ':     { loai: 'cat', hanh: 'Thủy', tt: 'Thông minh, khéo léo, có học.' },
+    'Lực Sĩ':     { loai: 'trung', hanh: 'Hỏa', tt: 'Sức lực, quyền nhỏ.' },
+    'Thanh Long':  { loai: 'cat', hanh: 'Thủy', tt: 'Hỉ khí, tài lộc, tin vui.' },
+    'Tướng Quân':  { loai: 'trung', hanh: 'Mộc', tt: 'Uy dũng, chỉ huy.' },
+    'Tấu Thư':    { loai: 'cat', hanh: 'Kim', tt: 'Văn thư, giấy tờ, tin tức tốt.' },
+    'Phi Liêm':   { loai: 'hung', hanh: 'Hỏa', tt: 'Thị phi, nói xấu sau lưng.' },
+    'Hỷ Thần':    { loai: 'cat', hanh: 'Hỏa', tt: 'Niềm vui, hỉ sự.' },
+    'Bệnh Phù':   { loai: 'hung', hanh: 'Thủy', tt: 'Ốm đau lặt vặt, uể oải.' },
+    'Phục Binh':   { loai: 'hung', hanh: 'Hỏa', tt: 'Mưu hại ngầm, cản trở sau lưng.' },
+    'Quan Phủ':   { loai: 'hung', hanh: 'Hỏa', tt: 'Quan tụng, giấy tờ pháp lý.' },
+    'Quan Phù':   { loai: 'hung', hanh: 'Hỏa', tt: 'Kiện tụng, rắc rối pháp lý.' },
+    'Tử Phù':     { loai: 'hung', hanh: '', tt: 'Trở ngại, chậm trễ.' },
+    'Long Đức':   { loai: 'cat', hanh: '', tt: 'Phúc lành, cứu giải.' },
+    'Phúc Đức':   { loai: 'cat', hanh: '', tt: 'Phúc khí, may mắn.' },
+    'Trực Phù':   { loai: 'trung', hanh: '', tt: 'Trực ban, công việc giấy tờ.' },
+    'Thiếu Dương':  { loai: 'cat', hanh: '', tt: 'Dương khí nhẹ, hanh thông.' },
+    'Thiếu Âm':    { loai: 'trung', hanh: '', tt: 'Âm khí nhẹ.' },
+    'Hoa Cái':    { loai: 'trung', hanh: 'Kim', tt: 'Cô cao, nghệ thuật, tôn giáo, lắm tài nhưng cô.' },
+    'Đẩu Quân':   { loai: 'trung', hanh: 'Hỏa', tt: 'Sao chủ thời điểm trong tiểu hạn.' },
+    'Đường Phù':   { loai: 'trung', hanh: 'Mộc', tt: 'Trợ lực nhẹ.' },
+    'Lưu Hà':     { loai: 'hung', hanh: 'Thủy', tt: 'Sông nước, trôi nổi.' },
+    'Thiên Tài':   { loai: 'trung', hanh: '', tt: 'Tài lẻ, thông minh.' },
+    'Thiên Thọ':   { loai: 'cat', hanh: '', tt: 'Trường thọ, điềm đạm.' }
+  };
+
+  // Luận giải 14 chính tinh ở cung MỆNH
+  var CHINH_MENH = {
+    'Tử Vi': 'Người có Tử Vi thủ Mệnh thường có cốt cách, tự trọng, thích làm chủ, có uy và được người kính nể. Đi cùng Tả Hữu, Khôi Việt, Xương Khúc thì quyền quý, danh giá. Gặp Thất Sát đồng cung thì bớt quyết đoán; cần cát tinh hội hợp mới phát huy hết "đế khí". Kỵ nhất Không Kiếp, Tuần Triệt làm giảm uy lực.',
+    'Thiên Cơ': 'Thông minh, đa mưu túc trí, giỏi tính toán, khéo tay, nhưng tâm tính hay thay đổi, lo nghĩ nhiều. Gặp Khôi Việt, Xương Khúc, Khoa Quyền Lộc thì thành đạt, được trọng dụng; hợp nghề tham mưu, kỹ thuật, nghiên cứu. Hãm địa dễ mưu sự bất thành, nay mai thay đổi.',
+    'Thái Dương': 'Tính cương trực, quảng đại, nhiệt thành, ưa hoạt động và giúp người. Thái Dương đắc địa (Dần–Ngọ, nhất là Mão "Nhật xuất phù tang") thì công danh sớm, sang cả. Hãm địa (Thân–Tý) thì vất vả về danh, nam hại cha, nữ hại chồng/con trai. Rất hợp cung Quan Lộc.',
+    'Vũ Khúc': 'Quả quyết, cương nghị, giỏi quản lý tiền bạc, thực tế, nói ít làm nhiều. Là tài tinh nên hợp kinh doanh, tài chính, kim khí. Gặp Lộc, Mã thì giàu có; gặp Kình Đà Không Kiếp dễ tụ tán tiền của. Nữ Mệnh Vũ Khúc tính mạnh, nên lập gia đình muộn.',
+    'Thiên Đồng': 'Ôn hoà, phúc hậu, lạc quan, biết hưởng thụ, giỏi giao tiếp, nhưng đôi khi thiếu ý chí tiến thủ. Là phúc tinh, ở Tý–Hợi (Thủy) tốt nhất. Gặp cát tinh thì an nhàn, có phúc; cần sát tinh "kích" mới chịu nỗ lực lập thân.',
+    'Liêm Trinh': 'Cương quyết, trọng lễ nghi, có tài tổ chức, nhưng cứng cỏi dễ va chạm, đa đoan tình cảm. Ở Dần–Thân đắc địa thì quyền quý; "Liêm Tham ở Tỵ–Hợi" dễ vướng thị phi, pháp luật. Gặp Văn tinh thì nhu nhã hơn.',
+    'Thiên Phủ': 'Ôn hậu, điềm đạm, biết lo xa, giỏi tích luỹ, trọng chữ tín - là "kho tàng". Vào cách Tử Phủ Vũ Tướng, thêm Tả Hữu Khôi Việt Lộc thì sớm có công danh, sung túc. Kỵ Tuần Triệt Thiên Không khiến kho trống.',
+    'Thái Âm': 'Dịu dàng, tinh tế, thông minh, giàu tình cảm và óc thẩm mỹ; chủ về tài và điền sản. Ở Dậu–Tuất–Hợi–Tý (nhất là "Nguyệt lãng thiên môn" ở Hợi) thì sáng đẹp, giàu sang. Hãm địa thì nhiều lo nghĩ; nam hại mẹ/vợ, cần xét thêm.',
+    'Tham Lang': 'Đa tài đa nghệ, giỏi giao tế, tham vọng, thích hưởng thụ, là đào hoa tinh thứ nhì - dễ hoạch phát mà cũng hoạch phá. Gặp Hoả Linh thành cách "Hoả Tham/Linh Tham" phát nhanh về tài. Gặp Không Kiếp thì hướng nội, hợp tu học, nghệ thuật.',
+    'Cự Môn': 'Giỏi ăn nói, lý luận sắc bén, óc phân tích, nhưng hay nghi ngờ, dễ thị phi khẩu thiệt. Ở Tý–Hợi (người mệnh Thủy) là "Thạch trung ẩn ngọc" rất quý nếu gặp Thiên Cơ, Văn tinh. Hợp nghề dùng miệng lưỡi: luật, giáo, kinh doanh, truyền thông.',
+    'Thiên Tướng': 'Phong nhã, trung hậu, trọng nghĩa, thích giúp người, có khiếu thẩm mỹ, chủ về chức vị (ấn tinh). Đồng cung Tử Vi đắc địa thì chức trọng; thêm Lộc thì phú quý. Gặp Cô Quả, La Võng thì tuy khá mà keo kiệt.',
+    'Thiên Lương': 'Nhân từ, cương trực, thanh cao, có tài che chở và hoá giải, hợp y - dược - giáo dục - tư pháp - tôn giáo (phúc/ấm tinh). Gặp Tả Hữu, Khôi Việt, Khoa Quyền Lộc thì làm quan văn, danh giá. "Ngọ thượng Thiên Lương" rất quý.',
+    'Thất Sát': 'Uy mãnh, quyết đoán, dũng cảm, độc lập, thích thử thách - tướng tinh. Người mệnh Thổ/Mộc/Hoả gặp Thất Sát đắc địa (Dần–Thân–Tý–Ngọ) thì có chí lớn, hợp võ nghiệp, kinh doanh mạo hiểm. Hãm gặp hung tinh thì vất vả, dễ tai nạn; đời nhiều biến động.',
+    'Phá Quân': 'Mạnh mẽ, dám phá bỏ cái cũ để làm lại, phóng khoáng, không ưa ràng buộc, nhưng tính nóng và dễ hao tổn. Các mệnh Thủy/Mộc/Kim gặp thêm cát tinh thì làm nên. Đời thường trải thăng trầm trước khi ổn định; hợp nghề khai phá, cải cách.'
+  };
+
+  // Ý nghĩa 12 cung
+  var CUNG = {
+    'Mệnh': 'Bản thân, tính cách, tài năng, vận mệnh cốt lõi cả đời. Cung quan trọng nhất, xem cùng Thân và cung Thiên Di (đối chiếu), Tài–Quan (tam hợp).',
+    'Phụ Mẫu': 'Cha mẹ, bề trên, phúc ấm từ gia đình, quan hệ với người lớn tuổi, cả cấp trên.',
+    'Phúc Đức': 'Phúc phần, tinh thần, hưởng thụ, dòng họ, mồ mả tổ tiên, sự may rủi và bình an trong tâm.',
+    'Điền Trạch': 'Nhà cửa, đất đai, bất động sản, tài sản cố định và nơi ở, kho chứa của cải.',
+    'Quan Lộc': 'Sự nghiệp, công danh, chức vụ, học vấn thi cử, năng lực và vị thế xã hội.',
+    'Nô Bộc': 'Bạn bè, cộng sự, người giúp việc, quan hệ xã hội, người dưới quyền.',
+    'Thiên Di': 'Việc ra ngoài, đi xa, môi trường bên ngoài, cơ hội và quan hệ nơi đất khách; đối chiếu trực tiếp với Mệnh.',
+    'Tật Ách': 'Sức khoẻ, bệnh tật, tai ách và khả năng hoá giải rủi ro.',
+    'Tài Bạch': 'Tiền bạc, của cải lưu động, cách kiếm và giữ tiền, lộc ăn.',
+    'Tử Tức': 'Con cái: số lượng, tính nết, phúc hoạ; cũng chỉ khả năng sáng tạo, "đứa con tinh thần".',
+    'Phu Thê': 'Vợ/chồng, hôn nhân, tình duyên, người bạn đời và tác động của họ tới mình.',
+    'Huynh Đệ': 'Anh chị em, bạn đồng niên, sự tương trợ ruột thịt.'
+  };
+
+  // Các cách cục nổi tiếng
+  var CACH_CUC = [
+    { ten: 'Tử Phủ Vũ Tướng', mo: 'Tử Vi – Thiên Phủ – Vũ Khúc – Thiên Tướng hội chiếu. Cách quý hiển, có tài tổ chức và tài chính, dễ làm quản lý, lãnh đạo, giàu sang nếu thêm cát tinh.' },
+    { ten: 'Sát Phá Liêm Tham', mo: 'Thất Sát – Phá Quân – Liêm Trinh – Tham Lang. Cuộc đời nhiều biến động, giàu nghị lực, dám xông pha; hợp người tự lập, kinh doanh, binh nghiệp; cần cát tinh chế ngự.' },
+    { ten: 'Cơ Nguyệt Đồng Lương', mo: 'Thiên Cơ – Thái Âm – Thiên Đồng – Thiên Lương. Ôn hoà, có học, hợp làm công, hành chính, chuyên môn, tham mưu, nghề ổn định hưởng lương.' },
+    { ten: 'Nhật Nguyệt tịnh minh', mo: 'Thái Dương và Thái Âm đều sáng (đắc địa) chiếu Mệnh. Thông minh, danh tài song toàn, được cả cha lẫn mẹ/quý nhân nâng đỡ.' },
+    { ten: 'Thạch trung ẩn ngọc', mo: 'Cự Môn ở Tý/Hợi gặp cát tinh. Ngọc trong đá – tài năng tiềm ẩn, phát muộn mà bền, quý hiển.' },
+    { ten: 'Hoả/Linh Tham', mo: 'Tham Lang gặp Hoả Tinh hoặc Linh Tinh đắc địa. Phát tài nhanh, bất ngờ, hợp đầu tư, cơ hội.' },
+    { ten: 'Lộc Mã giao trì', mo: 'Lộc Tồn (hoặc Hoá Lộc) gặp Thiên Mã. Tài lộc đến từ việc đi xa, năng động, buôn bán phát đạt.' }
+  ];
+
+  // Kiến thức nền
+  var NGU_HANH = {
+    sinh: 'Mộc → Hoả → Thổ → Kim → Thủy → Mộc (sinh: nuôi dưỡng, trợ giúp).',
+    khac: 'Mộc khắc Thổ, Thổ khắc Thủy, Thủy khắc Hoả, Hoả khắc Kim, Kim khắc Mộc (khắc: chế ngự).'
+  };
+
+  // ==================== TƯỚNG SỐ ====================
+  var TUONG_SO = {
+    gioiThieu: 'Tướng số (nhân tướng học) là môn quan sát hình thể – khí sắc để luận đoán tính cách và vận mệnh. Nguyên tắc cốt lõi: "Hữu tâm vô tướng, tướng tự tâm sinh" – tướng do tâm mà biến đổi, nên tướng xấu có thể cải nhờ tu dưỡng. Dưới đây là các khái niệm nền tảng để tham khảo.',
+    tamDinh: {
+      ten: 'Tam Đình (ba phần khuôn mặt)',
+      mo: 'Chia dọc khuôn mặt làm ba phần cân đối là quý; phần nào trội thì thịnh về giai đoạn tương ứng.',
+      items: [
+        { t: 'Thượng đình (chân tóc → lông mày)', d: 'Chủ thời niên thiếu (0–30 tuổi), trí tuệ, phúc ấm cha mẹ, học hành. Trán rộng cao, đầy đặn là thông minh, sớm thành.' },
+        { t: 'Trung đình (lông mày → chóp mũi)', d: 'Chủ trung niên (30–50 tuổi), ý chí, sự nghiệp, quyền lực. Mũi thẳng đầy, lưỡng quyền nở là giai đoạn sung sức, có địa vị.' },
+        { t: 'Hạ đình (chóp mũi → cằm)', d: 'Chủ hậu vận (50 tuổi trở đi), tình cảm, con cái, điền trạch. Cằm đầy, miệng tốt là về già an nhàn, có của, con cháu hiếu.' }
+      ]
+    },
+    nguQuan: {
+      ten: 'Ngũ Quan (năm bộ phận chính)',
+      items: [
+        { t: 'Mắt – "Giám sát quan"', d: 'Quan trọng nhất, chủ tinh thần, trí tuệ, tâm địa. Mắt sáng, đen trắng rõ, có thần, dài và hơi hẹp là thông minh, quý. Mắt lờ đờ/lộ/hay liếc là tâm bất định.' },
+        { t: 'Mày – "Bảo thọ quan"', d: 'Chủ tình cảm, anh em, danh tiếng, thọ yểu. Mày thanh dài quá mắt, nằm cao, có thế là người tình nghĩa, thông tuệ. Mày ngắn, rối, giao nhau là nóng nảy, hay phiền.' },
+        { t: 'Mũi – "Thẩm biện quan"', d: 'Chủ tài lộc và bản thân (trung niên). Mũi thẳng, đầu mũi tròn đầy ("chuẩn đầu"), cánh mũi nở kín là giàu, có ý chí. Mũi gãy, lộ lỗ, cánh mỏng là hao tài.' },
+        { t: 'Miệng – "Xuất nạp quan"', d: 'Chủ ăn nói, phúc lộc, tình cảm, ý chí. Miệng vừa phải, môi dày hồng, khép kín, góc hơi cong lên là có phúc, ăn nói có duyên. Miệng trễ, môi mỏng thâm là thị phi.' },
+        { t: 'Tai – "Thái thính quan"', d: 'Chủ thời thơ ấu, phúc thọ, thận khí. Tai dày, cao hơn mày, thuỳ châu (dái tai) đầy là thọ, có phúc. Tai mỏng, thấp, vểnh là vất vả thuở nhỏ.' }
+      ]
+    },
+    nguHinh: {
+      ten: 'Ngũ Hành hình tướng (5 kiểu người)',
+      items: [
+        { t: 'Hình Kim', d: 'Mặt vuông vức, da trắng, xương chắc, dáng cân đối. Cương nghị, trọng nghĩa, quyết đoán; hợp võ, pháp, tài chính.' },
+        { t: 'Hình Mộc', d: 'Người cao gầy, mặt dài, tay chân thon. Thanh cao, nhân hậu, giỏi văn chương, học thuật.' },
+        { t: 'Hình Thủy', d: 'Người tròn đầy, da trắng mịn, thịt nhiều hơn xương. Linh hoạt, thông minh, giỏi ứng biến, giao tế.' },
+        { t: 'Hình Hỏa', d: 'Mặt trên nhọn dưới rộng, da hồng, mũi nhọn, dáng nhanh nhẹn. Nhiệt tình, nóng vội, lễ nghĩa, bộc trực.' },
+        { t: 'Hình Thổ', d: 'Người thấp đậm, da ngăm, lưng dày, mặt đầy. Trung hậu, kiên nhẫn, đáng tin, giữ của.' }
+      ]
+    },
+    thapNhiCung: {
+      ten: 'Mười hai cung trên khuôn mặt',
+      mo: 'Tướng học chia mặt thành 12 "cung" ứng với các lĩnh vực đời người (tương tự 12 cung tử vi):',
+      items: [
+        'Mệnh cung (giữa hai đầu mày) – vận khí tổng quát; rộng sáng là hanh thông.',
+        'Tài bạch (mũi) – tiền của.',
+        'Huynh đệ (lông mày) – anh em bạn bè.',
+        'Điền trạch (mí mắt trên) – nhà đất.',
+        'Nam nữ / Tử tức (bọng dưới mắt "ngoạ tàm") – con cái.',
+        'Nô bộc (hai bên cằm) – người dưới, tuổi già.',
+        'Thê thiếp (đuôi mắt "gian môn") – vợ/chồng, tình duyên.',
+        'Tật ách (sống mũi giữa "sơn căn") – sức khoẻ, tai ách.',
+        'Thiên di (hai bên thái dương "dịch mã") – đi xa, di chuyển.',
+        'Quan lộc (giữa trán) – công danh, sự nghiệp.',
+        'Phúc đức (góc trán – lông mày) – phúc phần, may mắn.',
+        'Phụ mẫu (hai góc trán trên "nhật – nguyệt giác") – cha mẹ.'
+      ]
+    },
+    notRuoi: {
+      ten: 'Nốt ruồi (sơ lược)',
+      mo: 'Nốt ruồi "hiện" (lộ ra ngoài) thường chủ điều bất lợi, "ẩn" (kín) thường tốt; màu đen nhánh/đỏ son là quý, màu xám mờ là kém.',
+      items: [
+        'Giữa trán: thông minh, nhưng dễ xa gia đình/tự lập sớm.',
+        'Ấn đường (giữa mày): quý hiển nếu tươi, nhưng dễ trắc trở tình cảm.',
+        'Đuôi mắt: đa tình, duyên nợ nhiều.',
+        'Cánh mũi: tiêu pha nhiều, dễ hao tài.',
+        'Nhân trung: ảnh hưởng con cái, sinh nở.',
+        'Khoé miệng: có lộc ăn uống, khéo ăn nói (có khi thị phi).',
+        'Cằm: hậu vận, điền trạch; đầy đặn kèm nốt ruốt đẹp là về già sung túc.'
+      ]
+    },
+    luuY: 'Nhân tướng xem tổng thể – thần thái, khí sắc, sự hài hoà và cả giọng nói, cử chỉ – chứ không "bắt" một nét rồi kết luận. Một nét xấu có thể được bù bởi nét tốt khác. Quan trọng nhất vẫn là "thần" (ánh mắt, tinh thần) và tâm tính.'
+  };
+
+  // ==================== CHỈ TAY (THỦ TƯỚNG) ====================
+  var CHI_TAY = {
+    gioiThieu: 'Xem chỉ tay (thủ tướng) quan sát hình dáng bàn tay, các đường chỉ và các gò nổi trên lòng bàn tay. Thường xem tay trái để biết "tiên thiên" (bẩm sinh) và tay phải để biết "hậu thiên" (do rèn luyện); nam thường lấy tay trái, nữ lấy tay phải làm chính. Bàn tay ấm, hồng, đầy đặn, đường chỉ rõ và ít rối là tốt.',
+    duong: [
+      { t: 'Đường Tâm đạo (tình cảm)', d: 'Đường trên cùng, chạy ngang dưới các ngón. Cong dài lên phía ngón trỏ: tình cảm nồng hậu, lãng mạn. Thẳng: lý trí trong tình cảm. Nhiều nhánh/đứt: đa cảm, tình duyên nhiều thay đổi.' },
+      { t: 'Đường Trí đạo (lý trí)', d: 'Đường giữa cắt ngang lòng bàn tay. Dài, thẳng, rõ: tư duy logic, thực tế, tập trung. Cong dốc xuống gò Thái Âm: giàu trí tưởng tượng, hợp nghệ thuật – sáng tạo. Ngắn: quyết nhanh, thiên hành động.' },
+      { t: 'Đường Sinh đạo (sức khoẻ)', d: 'Đường vòng quanh gò Kim Tinh (chân ngón cái). Dài, rõ, cong rộng: sức khoẻ và sinh lực dồi dào. Ngắn/mờ: thể lực vừa phải, nên giữ gìn. Đứt đoạn, có đảo: có giai đoạn biến động sức khoẻ, cần chú ý.' },
+      { t: 'Đường Sự nghiệp (vận mệnh)', d: 'Đường dọc chạy giữa lòng bàn tay lên ngón giữa. Rõ, sâu, liền mạch: sự nghiệp vững, định hướng sớm. Mờ/đứt khúc: nghề nghiệp nhiều thay đổi, lập nghiệp muộn nhưng vẫn thành. Không rõ: đời tự do, nhiều ngã rẽ.' },
+      { t: 'Đường Thái Dương (thành công)', d: 'Đường dọc hướng lên ngón áp út. Rõ: có danh tiếng, may mắn, được quý nhân và công chúng mến. Mờ/không có: thành công đến từ nỗ lực bền bỉ.' },
+      { t: 'Đường Hôn nhân', d: 'Vạch ngắn ở cạnh bàn tay dưới ngón út. Rõ, thẳng, một vạch: hôn nhân bền. Nhiều vạch/cong: tình duyên phức tạp, cần vun đắp.' }
+    ],
+    go: [
+      { t: 'Gò Kim Tinh (chân ngón cái)', d: 'Đầy đặn, hồng: sinh lực, tình cảm ấm áp, yêu đời. Phẳng lép: ít nồng nhiệt, thiên lý trí.' },
+      { t: 'Gò Mộc Tinh (chân ngón trỏ)', d: 'Nở: tham vọng lành mạnh, có chí lãnh đạo, tự tin.' },
+      { t: 'Gò Thổ Tinh (chân ngón giữa)', d: 'Vừa phải: nghiêm túc, trách nhiệm. Quá cao: cô độc, trầm tư.' },
+      { t: 'Gò Thái Dương (chân ngón áp út)', d: 'Nở: khiếu thẩm mỹ, nghệ thuật, được yêu mến.' },
+      { t: 'Gò Thủy Tinh (chân ngón út)', d: 'Nở: khéo ăn nói, nhanh nhạy kinh doanh, giao tiếp tốt.' },
+      { t: 'Gò Thái Âm (cạnh dưới, phía cổ tay)', d: 'Nở: giàu tưởng tượng, nhạy cảm, hợp sáng tạo – tâm linh.' }
+    ],
+    luuY: 'Chỉ tay có thể thay đổi theo thời gian và rèn luyện. Xem tổng thể cả bàn tay (dáng, màu, độ dày, sự hài hoà) thay vì chỉ bắt một đường. Đây là tri thức tham khảo, không phải phán quyết.'
+  };
+
+  // Bộ câu hỏi tự đối chiếu — KHUÔN MẶT
+  var FACE_QUIZ = [
+    { q: 'Dáng khuôn mặt của bạn gần nhất với?', o: [
+      { l: 'Vuông vức (Kim)', t: 'Hình Kim: cương nghị, trọng nghĩa, quyết đoán; hợp nghề cần kỷ luật, võ, pháp, tài chính.' },
+      { l: 'Dài, thanh (Mộc)', t: 'Hình Mộc: thanh cao, nhân hậu, giỏi văn chương – học thuật, lý tưởng.' },
+      { l: 'Tròn đầy (Thủy)', t: 'Hình Thủy: linh hoạt, thông minh, giỏi ứng biến và giao tế.' },
+      { l: 'Trên nhọn dưới rộng (Hỏa)', t: 'Hình Hỏa: nhiệt tình, bộc trực, lễ nghĩa, hành động nhanh.' },
+      { l: 'Thấp đầy, đậm (Thổ)', t: 'Hình Thổ: trung hậu, kiên nhẫn, đáng tin, biết giữ của.' }
+    ]},
+    { q: 'Trán (thượng đình — tuổi trẻ)', o: [
+      { l: 'Cao, rộng, đầy', t: 'Trán cao rộng: thông minh, được phúc ấm cha mẹ, học hành và công danh phát sớm.' },
+      { l: 'Vừa phải, cân đối', t: 'Trán cân đối: tư duy ổn định, phát triển đều, ít cực đoan.' },
+      { l: 'Hẹp hoặc thấp', t: 'Trán hẹp/thấp: thuở nhỏ hơi vất vả, thiên về tự lập, thành công nhờ nỗ lực.' }
+    ]},
+    { q: 'Lông mày', o: [
+      { l: 'Thanh, dài quá mắt', t: 'Mày thanh dài: tình nghĩa, thông tuệ, anh em – bạn bè tương trợ, danh tiếng tốt.' },
+      { l: 'Đậm, rậm', t: 'Mày đậm rậm: cương nghị, cá tính mạnh, nhiệt huyết; cần tiết chế nóng nảy.' },
+      { l: 'Ngắn hoặc thưa nhạt', t: 'Mày ngắn/thưa: tình cảm độc lập, ít nhờ cậy anh em, nên chủ động kết giao.' }
+    ]},
+    { q: 'Mắt', o: [
+      { l: 'To, sáng, có thần', t: 'Mắt to sáng có thần: thông minh, quyết đoán, nhiệt thành, dễ gặp quý nhân.' },
+      { l: 'Dài, hơi hẹp, có thần', t: 'Mắt dài hẹp có thần: sâu sắc, mưu lược, nhìn xa, hợp việc cần chiều sâu.' },
+      { l: 'Tròn / hơi lồi', t: 'Mắt tròn lồi: bộc trực, cảm xúc mạnh, chân thành; nên giữ bình tĩnh khi quyết.' },
+      { l: 'Lờ đờ / hay chớp liếc', t: 'Mắt thiếu thần: tâm dễ dao động, nên rèn sự tập trung và kiên định.' }
+    ]},
+    { q: 'Mũi (trung đình — tài lộc, trung niên)', o: [
+      { l: 'Thẳng, đầu tròn đầy, cánh nở', t: 'Mũi đẹp (chuẩn đầu tròn, cánh nở): tài lộc tốt, ý chí mạnh, trung niên sung túc.' },
+      { l: 'Cao, thẳng nhưng gầy', t: 'Mũi cao gầy: thanh cao, cầu toàn, tự trọng; tiền bạc đủ dùng, trọng danh hơn lợi.' },
+      { l: 'Tẹt / cánh mỏng / lộ lỗ', t: 'Mũi cánh mỏng: giữ tiền hơi khó, nên lập kế hoạch tài chính và tiết kiệm.' }
+    ]},
+    { q: 'Miệng và môi', o: [
+      { l: 'Vừa, môi dày hồng, khép kín', t: 'Miệng đẹp: có phúc lộc, ăn nói có duyên, tình cảm ấm, hậu vận tốt.' },
+      { l: 'Rộng, môi đầy', t: 'Miệng rộng: quảng giao, tham vọng, dám nói dám làm, hợp lãnh đạo – kinh doanh.' },
+      { l: 'Nhỏ / môi mỏng', t: 'Miệng nhỏ môi mỏng: kín đáo, cẩn trọng lời nói; nên cởi mở hơn trong giao tiếp.' }
+    ]},
+    { q: 'Cằm (hạ đình — hậu vận)', o: [
+      { l: 'Đầy, nở cân đối', t: 'Cằm đầy: hậu vận sung túc, có nhà đất, con cháu hiếu thuận, về già an nhàn.' },
+      { l: 'Vuông, chắc', t: 'Cằm vuông: ý chí, bền bỉ, trách nhiệm; thành quả đến ở nửa sau cuộc đời.' },
+      { l: 'Nhọn / lẹm', t: 'Cằm nhọn/lẹm: nên lo xa và tích luỹ cho tuổi già; thiên về tinh thần, nghệ thuật.' }
+    ]},
+    { q: 'Tai', o: [
+      { l: 'Dày, cao, có thuỳ châu (dái tai) đầy', t: 'Tai tốt: phúc thọ, thận khí vượng, tuổi nhỏ thuận lợi, tính điềm đạm.' },
+      { l: 'Mỏng, thấp hoặc vểnh', t: 'Tai mỏng/thấp: thuở nhỏ vất vả hơn, tự lập sớm; nên chú ý sức khoẻ, nghỉ ngơi.' }
+    ]}
+  ];
+
+  // Bộ câu hỏi tự đối chiếu — BÀN TAY / CHỈ TAY
+  var PALM_QUIZ = [
+    { q: 'Độ dày & chất bàn tay', o: [
+      { l: 'Dày, chắc, ấm', t: 'Bàn tay dày chắc: thực tế, bền sức, chịu khó, giỏi kiếm sống.' },
+      { l: 'Mỏng, mềm', t: 'Bàn tay mỏng mềm: nhạy cảm, thiên tinh thần – nghệ thuật, hợp việc trí óc.' },
+      { l: 'Vừa phải, cân đối', t: 'Bàn tay cân đối: dung hoà giữa lý trí và tình cảm, linh hoạt.' }
+    ]},
+    { q: 'Đường Sinh đạo (vòng quanh chân ngón cái)', o: [
+      { l: 'Dài, rõ, cong rộng', t: 'Sinh đạo đẹp: sức khoẻ và sinh lực dồi dào, sức bền tốt, yêu đời.' },
+      { l: 'Ngắn hoặc mờ', t: 'Sinh đạo ngắn/mờ: thể lực vừa phải, nên tập luyện và giữ gìn sức khoẻ.' },
+      { l: 'Đứt đoạn / có đảo', t: 'Sinh đạo đứt đoạn: có giai đoạn sức khoẻ biến động, chú ý phòng bệnh và nghỉ ngơi.' }
+    ]},
+    { q: 'Đường Trí đạo (cắt ngang lòng bàn tay)', o: [
+      { l: 'Dài, thẳng, rõ', t: 'Trí đạo thẳng rõ: tư duy logic, thực tế, tập trung, giỏi tính toán.' },
+      { l: 'Cong dốc xuống', t: 'Trí đạo cong xuống: giàu trí tưởng tượng, sáng tạo, hợp nghệ thuật – văn chương.' },
+      { l: 'Ngắn', t: 'Trí đạo ngắn: quyết đoán nhanh, thiên hành động hơn lý thuyết.' }
+    ]},
+    { q: 'Đường Tâm đạo (trên cùng, dưới các ngón)', o: [
+      { l: 'Dài, cong lên', t: 'Tâm đạo cong lên: tình cảm nồng hậu, lãng mạn, trọng tình.' },
+      { l: 'Thẳng', t: 'Tâm đạo thẳng: lý trí trong tình cảm, kín đáo, chung thuỷ nhưng ít biểu lộ.' },
+      { l: 'Nhiều nhánh / đứt', t: 'Tâm đạo nhiều nhánh: đa cảm, tình duyên nhiều cung bậc, cần vun đắp sự bền vững.' }
+    ]},
+    { q: 'Đường Sự nghiệp (dọc giữa lòng bàn tay)', o: [
+      { l: 'Rõ, sâu, liền mạch', t: 'Sự nghiệp rõ: định hướng sớm, công việc ổn định và vững chắc.' },
+      { l: 'Mờ hoặc đứt khúc', t: 'Sự nghiệp đứt khúc: nghề nghiệp nhiều thay đổi, lập nghiệp muộn nhưng vẫn có thành.' },
+      { l: 'Không rõ / không có', t: 'Không rõ đường sự nghiệp: đời tự do, nhiều ngã rẽ, tự tạo con đường riêng.' }
+    ]},
+    { q: 'Gò Kim Tinh (ụ thịt dưới ngón cái)', o: [
+      { l: 'Đầy đặn, hồng hào', t: 'Gò Kim Tinh đầy: sinh lực tốt, tình cảm ấm áp, yêu đời, hấp dẫn.' },
+      { l: 'Phẳng, lép', t: 'Gò Kim Tinh lép: thiên lý trí, ít bộc lộ, nên cân bằng đời sống tình cảm.' }
+    ]}
+  ];
+
+  return {
+    SAO: SAO, CHINH_MENH: CHINH_MENH, CUNG: CUNG,
+    CACH_CUC: CACH_CUC, NGU_HANH: NGU_HANH, TUONG_SO: TUONG_SO,
+    CHI_TAY: CHI_TAY, FACE_QUIZ: FACE_QUIZ, PALM_QUIZ: PALM_QUIZ
+  };
+})();
+</script>
+<script>
+/* ================= APP: UI + render ================= */
+(function () {
+  'use strict';
+  var E = window.TuViEngine, D = window.TuViData;
+  var CHI = E.CHI, CAN = E.CAN;
+  var $ = function (id) { return document.getElementById(id); };
+
+  // Giờ sinh: 12 chi + khoảng giờ + "không rõ"
+  var GIO_OPTS = [
+    ['0', 'Tý (23h–1h)'], ['1', 'Sửu (1h–3h)'], ['2', 'Dần (3h–5h)'], ['3', 'Mão (5h–7h)'],
+    ['4', 'Thìn (7h–9h)'], ['5', 'Tỵ (9h–11h)'], ['6', 'Ngọ (11h–13h)'], ['7', 'Mùi (13h–15h)'],
+    ['8', 'Thân (15h–17h)'], ['9', 'Dậu (17h–19h)'], ['10', 'Tuất (19h–21h)'], ['11', 'Hợi (21h–23h)']
+  ];
+  (function initHour() {
+    var sel = $('f-hour'); var html = '';
+    for (var i = 0; i < GIO_OPTS.length; i++) html += '<option value="' + GIO_OPTS[i][0] + '">' + GIO_OPTS[i][1] + '</option>';
+    sel.innerHTML = html; sel.value = '6';
+  })();
+  (function initVhHour() {
+    var sel = $('vh-hour'); if (!sel) return;
+    var html = '<option value="">— không xem giờ</option>';
+    for (var i = 0; i < GIO_OPTS.length; i++) html += '<option value="' + GIO_OPTS[i][0] + '">' + GIO_OPTS[i][1] + '</option>';
+    sel.innerHTML = html; sel.value = '';
+  })();
+
+  // Chuyển đổi loại lịch nhập (dương / âm)
+  function calType() { var el = document.querySelector('input[name=lt]:checked'); return el ? el.value : 'duong'; }
+  document.querySelectorAll('input[name=lt]').forEach(function (r) {
+    r.addEventListener('change', function () {
+      var am = calType() === 'am';
+      $('lbl-day').textContent = am ? 'Ngày sinh (âm lịch)' : 'Ngày sinh (dương lịch)';
+      $('leap-row').classList.toggle('hidden', !am);
+      if (!am) $('f-leap').checked = false;
+      $('f-day').max = am ? 30 : 31;
+    });
+  });
+
+  // Sao chủ Mệnh / Thân theo chi năm
+  var MENH_CHU = { 0: 'Tham Lang', 1: 'Cự Môn', 11: 'Cự Môn', 2: 'Lộc Tồn', 10: 'Lộc Tồn', 3: 'Văn Khúc', 9: 'Văn Khúc', 4: 'Liêm Trinh', 8: 'Liêm Trinh', 5: 'Văn Xương', 7: 'Văn Xương', 6: 'Phá Quân' };
+  var THAN_CHU = { 0: 'Linh Tinh', 6: 'Hỏa Tinh', 1: 'Thiên Tướng', 7: 'Thiên Tướng', 2: 'Thiên Lương', 8: 'Thiên Lương', 3: 'Thiên Đồng', 9: 'Thiên Đồng', 5: 'Thiên Cơ', 11: 'Thiên Cơ', 4: 'Văn Xương', 10: 'Văn Xương' };
+
+  // vị trí chi -> ô lưới (1-indexed grid line)
+  var GRID = { 5: [1, 1], 6: [1, 2], 7: [1, 3], 8: [1, 4], 4: [2, 1], 9: [2, 4], 3: [3, 1], 10: [3, 4], 2: [4, 1], 1: [4, 2], 0: [4, 3], 11: [4, 4] };
+
+  var lastResult = null;
+
+  var TABS = ['laso', 'tuong', 'kien'];
+  function showTab(name) {
+    TABS.forEach(function (t) {
+      $('tab-' + t).classList.toggle('hidden', t !== name);
+    });
+    document.querySelectorAll('.tabs button').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-tab') === name);
+    });
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('.tabs button').forEach(function (b) {
+    b.addEventListener('click', function () { showTab(b.getAttribute('data-tab')); });
+  });
+
+  function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+
+  /* --------- In / Lưu PDF --------- */
+  (function () {
+    var origTitle = document.title;
+    function setAcc(open) {
+      document.querySelectorAll('#luan .acc, #vh-out .acc').forEach(function (d) {
+        if (open) { if (!d.open) { d.setAttribute('data-wasclosed', '1'); d.open = true; } }
+        else { if (d.getAttribute('data-wasclosed')) { d.open = false; d.removeAttribute('data-wasclosed'); } }
+      });
+    }
+    window.addEventListener('beforeprint', function () {
+      var big = document.querySelector('#laso .center .big');
+      if (big && big.textContent.trim()) document.title = 'La so tu vi - ' + big.textContent.trim();
+      setAcc(true);
+    });
+    window.addEventListener('afterprint', function () { setAcc(false); document.title = origTitle; });
+    var bp = $('btn-print');
+    if (bp) bp.addEventListener('click', function () { window.print(); });
+  })();
+
+  /* --------- Lập & render lá số --------- */
+  $('btn-go').addEventListener('click', run);
+  function run() {
+    var err = $('form-err'); err.classList.add('hidden');
+    var name = $('f-name').value.trim();
+    var gt = document.querySelector('input[name=gt]:checked').value;
+    var d = parseInt($('f-day').value, 10), m = parseInt($('f-month').value, 10), y = parseInt($('f-year').value, 10);
+    var gio = parseInt($('f-hour').value, 10);
+    var isLunar = calType() === 'am';
+    var leap = isLunar && $('f-leap').checked;
+    var dmax = isLunar ? 30 : 31;
+    var loai = isLunar ? 'âm lịch' : 'dương lịch';
+    if (!d || !m || !y || d < 1 || d > dmax || m < 1 || m > 12 || y < 1900 || y > 2100) {
+      err.textContent = 'Vui lòng nhập đầy đủ và đúng Ngày / Tháng / Năm sinh (' + loai + ').';
+      err.classList.remove('hidden'); return;
+    }
+    var r;
+    try { r = E.lapLaSo({ name: name, gioiTinh: gt, ngay: d, thang: m, nam: y, gioChi: gio, isLunar: isLunar, leap: leap }); }
+    catch (ex) { err.textContent = 'Có lỗi khi lập lá số: ' + ex.message; err.classList.remove('hidden'); return; }
+    renderInfo(r, name, gt);
+    renderChart(r);
+    renderLuan(r);
+    lastResult = r;
+    prefillVanHan();
+    computeVanHan();
+    $('result').classList.remove('hidden');
+    $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function renderInfo(r, name, gt) {
+    var as = r.anSao, cc = r.canChi, lu = r.lunar;
+    var amd = (as.duongNam ? 'Dương' : 'Âm') + ' ' + (gt === 'nam' ? 'Nam' : 'Nữ');
+    var menhChu = MENH_CHU[cc.nam.chi], thanChu = THAN_CHU[cc.nam.chi];
+    var rows = [
+      ['Họ tên', name || '(chưa nhập)'],
+      ['Giới tính', amd],
+      ['Dương lịch', lu.solar[0] + '/' + lu.solar[1] + '/' + lu.solar[2]],
+      ['Âm lịch', lu.day + '/' + lu.month + '/' + lu.year + (lu.leap ? ' (nhuận)' : '')],
+      ['Năm sinh', CAN[cc.nam.can] + ' ' + CHI[cc.nam.chi]],
+      ['Tháng · Ngày', CAN[cc.thang.can] + ' ' + CHI[cc.thang.chi] + ' · ' + CAN[cc.ngay.can] + ' ' + CHI[cc.ngay.chi]],
+      ['Giờ sinh', CAN[cc.gio.can] + ' ' + CHI[cc.gio.chi]],
+      ['Bản mệnh (Cục)', as.cucName + ' (' + as.cucHanh + ')'],
+      ['Mệnh an tại', 'Cung ' + CHI[as.cungMenh]],
+      ['Thân an tại', 'Cung ' + CHI[as.cungThan]],
+      ['Mệnh chủ', menhChu], ['Thân chủ', thanChu]
+    ];
+    $('info').innerHTML = rows.map(function (x) { return '<div><span>' + x[0] + '</span><b>' + esc(x[1]) + '</b></div>'; }).join('');
+  }
+
+  // gom sao theo cung
+  function saoByCung(as) {
+    var map = {}; for (var i = 0; i < 12; i++) map[i] = [];
+    for (var name in as.sao) { map[as.sao[name]].push(name); }
+    // sắp xếp: chính tinh trước, rồi cát, hung, trung
+    var order = { chinh: 0, cat: 1, hung: 2, trung: 3, phu: 3 };
+    for (var k = 0; k < 12; k++) {
+      map[k].sort(function (a, b) {
+        var la = (D.SAO[a] || {}).loai || 'trung', lb = (D.SAO[b] || {}).loai || 'trung';
+        return (order[la] - order[lb]);
+      });
+    }
+    return map;
+  }
+
+  function renderChart(r) {
+    var as = r.anSao; var byCung = saoByCung(as);
+    var root = $('laso'); root.innerHTML = '';
+    // center
+    var c = document.createElement('div'); c.className = 'center';
+    var cc = r.canChi;
+    c.innerHTML = '<div class="big">' + esc(r.input.name || 'Lá số Tử Vi') + '</div>' +
+      '<div class="row"><span>Dương lịch</span><b>' + r.lunar.solar[0] + '/' + r.lunar.solar[1] + '/' + r.lunar.solar[2] + '</b></div>' +
+      '<div class="row"><span>Âm lịch</span><b>' + r.lunar.day + '/' + r.lunar.month + '/' + r.lunar.year + (r.lunar.leap ? ' N' : '') + '</b></div>' +
+      '<div class="row"><span>Giờ</span><b>' + CHI[cc.gio.chi] + '</b></div>' +
+      '<div class="row"><span>Tuổi</span><b>' + CAN[cc.nam.can] + ' ' + CHI[cc.nam.chi] + '</b></div>' +
+      '<div class="row"><span>Cục</span><b>' + as.cucName + '</b></div>' +
+      '<div class="row"><span>Mệnh/Thân</span><b>' + CHI[as.cungMenh] + ' / ' + CHI[as.cungThan] + '</b></div>';
+    root.appendChild(c);
+
+    for (var chi = 0; chi < 12; chi++) {
+      var pos = GRID[chi];
+      var cell = document.createElement('div');
+      cell.className = 'cung' + (chi === as.cungMenh ? ' menh' : '');
+      cell.style.gridRow = pos[0]; cell.style.gridColumn = pos[1];
+      var cungName = as.cungTen[chi];
+      var isThan = (chi === as.cungThan);
+      var dh = r.daiHan[chi];
+      // Tuần / Triệt
+      var mark = '';
+      if (as.tuan.indexOf(chi) >= 0) mark += 'Tuần ';
+      if (as.triet.indexOf(chi) >= 0) mark += 'Triệt';
+      // stars html
+      var stars = byCung[chi].map(function (nm) {
+        var info = D.SAO[nm] || { loai: 'trung' };
+        var cls = 'st ' + (info.loai === 'chinh' ? 'chinh' : info.loai === 'cat' ? 'cat' : info.loai === 'hung' ? 'hung' : 'trung');
+        var hoa = '';
+        if (as.hoaTags[nm]) {
+          hoa = as.hoaTags[nm].map(function (h) {
+            var lbl = h === 'Lộc' ? 'L' : h === 'Quyền' ? 'Q' : h === 'Khoa' ? 'K' : 'Kỵ';
+            return '<span class="hoa' + (h === 'Kỵ' ? ' ky' : '') + '">' + lbl + '</span>';
+          }).join('');
+        }
+        return '<div class="' + cls + '">' + nm + hoa + '</div>';
+      }).join('');
+
+      cell.innerHTML =
+        '<div class="top"><span class="cname">' + cungName + (isThan ? '<span class="than">THÂN</span>' : '') + '</span></div>' +
+        (mark ? '<div class="tt-mark">' + mark.trim() + '</div>' : '') +
+        '<div class="stars">' + stars + '</div>' +
+        '<div class="foot"><span>' + (dh ? dh.start + '–' + dh.end : '') + '</span><span class="chi">' + CHI[chi] + '</span></div>';
+      root.appendChild(cell);
+    }
+  }
+
+  /* --------- Luận giải --------- */
+  function detectCach(as) {
+    var set = {}; // tên sao có trong Mệnh + tam hợp + đối cung
+    var cungs = [as.cungMenh, E.mod(as.cungMenh + 4, 12), E.mod(as.cungMenh + 8, 12), E.mod(as.cungMenh + 6, 12)];
+    var inMenh = {};
+    for (var nm in as.sao) {
+      if (cungs.indexOf(as.sao[nm]) >= 0) set[nm] = true;
+      if (as.sao[nm] === as.cungMenh) inMenh[nm] = true;
+    }
+    var found = [];
+    function has(n) { return set[n]; }
+    var tpvt = ['Tử Vi', 'Thiên Phủ', 'Vũ Khúc', 'Thiên Tướng'].filter(has).length;
+    if (tpvt >= 3 && has('Vũ Khúc') && has('Thiên Tướng')) found.push('Tử Phủ Vũ Tướng');
+    var spt = ['Thất Sát', 'Phá Quân', 'Tham Lang'].filter(has).length;
+    if (spt >= 2 || (spt >= 1 && has('Liêm Trinh'))) found.push('Sát Phá Liêm Tham');
+    var cndl = ['Thiên Cơ', 'Thái Âm', 'Thiên Đồng', 'Thiên Lương'].filter(has).length;
+    if (cndl >= 2) found.push('Cơ Nguyệt Đồng Lương');
+    if (has('Thái Dương') && has('Thái Âm')) found.push('Nhật Nguyệt tịnh minh');
+    if (inMenh['Cự Môn'] && (as.cungMenh === 0 || as.cungMenh === 11)) found.push('Thạch trung ẩn ngọc');
+    if (inMenh['Tham Lang'] && (inMenh['Hỏa Tinh'] || inMenh['Linh Tinh'])) found.push('Hoả/Linh Tham');
+    // Lộc Mã
+    var lmCung = {};
+    ['Lộc Tồn', 'Thiên Mã'].forEach(function (s) { lmCung[s] = as.sao[s]; });
+    if (set['Thiên Mã'] && (set['Lộc Tồn'])) found.push('Lộc Mã giao trì');
+    return found;
+  }
+
+  function renderLuan(r) {
+    var as = r.anSao; var byCung = saoByCung(as); var out = [];
+    // cách cục
+    var cachs = detectCach(as);
+    if (cachs.length) {
+      var ch = '<h3 class="sub">Cách cục nổi bật</h3>';
+      cachs.forEach(function (cn) {
+        var def = D.CACH_CUC.find(function (x) { return x.ten === cn; });
+        if (def) ch += '<div class="cach"><b>' + def.ten + '</b> — ' + def.mo + '</div>';
+      });
+      out.push(ch);
+    }
+    // thứ tự cung để luận
+    var cungOrder = ['Mệnh', 'Phu Thê', 'Tài Bạch', 'Quan Lộc', 'Phúc Đức', 'Thiên Di', 'Điền Trạch', 'Tử Tức', 'Tật Ách', 'Phụ Mẫu', 'Huynh Đệ', 'Nô Bộc'];
+    // chi index theo tên cung
+    var chiOf = {}; for (var k in as.cungTen) chiOf[as.cungTen[k]] = +k;
+
+    out.push('<h3 class="sub">Luận theo từng cung</h3>');
+    cungOrder.forEach(function (cungName) {
+      var chi = chiOf[cungName];
+      var stars = byCung[chi];
+      var chinh = stars.filter(function (s) { return (D.SAO[s] || {}).loai === 'chinh'; });
+      var openAttr = (cungName === 'Mệnh') ? ' open' : '';
+      var mini = chinh.length ? chinh.join(', ') : 'Vô chính diệu';
+      var body = '<div class="muted small" style="margin-bottom:6px">' + (D.CUNG[cungName] || '') + '</div>';
+
+      if (cungName === 'Mệnh') {
+        // mô tả chi & mệnh/thân/cục đã có; ở đây luận sao
+        if (chinh.length === 0) {
+          var doi = byCung[E.mod(chi + 6, 12)].filter(function (s) { return (D.SAO[s] || {}).loai === 'chinh'; });
+          body += '<p><b>Mệnh Vô chính diệu</b> (không có chính tinh): cần xét sao ở cung Thiên Di đối diện (' +
+            (doi.length ? doi.join(', ') : 'cũng trống') + ') để "mượn sao" luận đoán. Người VCĐ thường thông minh, đa đoan, hợp tự lập, phát muộn, nếu gặp cát tinh và Tuần/Triệt án ngữ hợp cách lại rất hay.</p>';
+        } else {
+          chinh.forEach(function (s) {
+            if (D.CHINH_MENH[s]) body += '<p><b>' + s + ':</b> ' + D.CHINH_MENH[s] + '</p>';
+          });
+        }
+      }
+      // liệt kê sao + nghĩa ngắn
+      if (stars.length) {
+        body += '<div style="margin-top:6px">';
+        stars.forEach(function (s) {
+          var info = D.SAO[s] || { loai: 'trung', tt: '' };
+          var cls = info.loai === 'chinh' ? 'chinh' : info.loai === 'cat' ? 'cat' : info.loai === 'hung' ? 'hung' : '';
+          var hoa = as.hoaTags[s] ? ' (Hoá ' + as.hoaTags[s].join('+') + ')' : '';
+          body += '<span class="tag ' + cls + '">' + s + hoa + '</span>';
+        });
+        body += '</div>';
+        // dòng nghĩa cho chính tinh ở cung khác Mệnh
+        if (cungName !== 'Mệnh') {
+          chinh.forEach(function (s) {
+            var info = D.SAO[s];
+            if (info) body += '<div class="small" style="margin-top:6px"><b>' + s + ':</b> ' + info.tt + '</div>';
+          });
+        }
+      } else {
+        body += '<div class="small muted">Cung không có sao chính — luận theo cung tam hợp và đối cung.</div>';
+      }
+
+      out.push('<details class="acc"' + openAttr + '><summary><span>Cung ' + cungName + ' · ' + CHI[chi] + '</span><span class="mini">' + esc(mini) + '</span></summary><div class="body">' + body + '</div></details>');
+    });
+
+    out.push('<div class="hint" style="margin-top:10px">Lưu ý: luận đoán tử vi cần xét tổng hợp chính tinh – phụ tinh, đắc/hãm, tam hợp, xung chiếu, Tuần/Triệt và vận hạn. Các diễn giải trên là gợi ý cô đọng, không thay cho việc nghiên cứu kỹ cả lá số.</div>');
+    $('luan').innerHTML = out.join('');
+  }
+
+  /* --------- VẬN HẠN (ngày / tháng / năm) --------- */
+  function prefillVanHan() {
+    if (!$('vh-year').value) {
+      var t = new Date();
+      $('vh-day').value = t.getDate(); $('vh-month').value = t.getMonth() + 1; $('vh-year').value = t.getFullYear();
+    }
+  }
+  var GOOD_SET = { 'Hóa Lộc': 1, 'Hóa Quyền': 1, 'Hóa Khoa': 1, 'Tả Phù': 1, 'Hữu Bật': 1, 'Văn Xương': 1, 'Văn Khúc': 1, 'Thiên Khôi': 1, 'Thiên Việt': 1, 'Lộc Tồn': 1, 'Long Trì': 1, 'Phượng Các': 1, 'Thiên Mã': 1, 'Hồng Loan': 1, 'Thiên Hỷ': 1, 'Thanh Long': 1, 'Tràng Sinh': 1, 'Đế Vượng': 1, 'Quốc Ấn': 1, 'Tam Thai': 1, 'Bát Tọa': 1, 'Ân Quang': 1, 'Thiên Quý': 1, 'Hỷ Thần': 1, 'Thiên Đức': 1, 'Nguyệt Đức': 1 };
+  var BAD_SET = { 'Kình Dương': 1, 'Đà La': 1, 'Địa Không': 1, 'Địa Kiếp': 1, 'Hỏa Tinh': 1, 'Linh Tinh': 1, 'Hóa Kỵ': 1, 'Thái Tuế': 1, 'Tang Môn': 1, 'Bạch Hổ': 1, 'Thiên Hình': 1, 'Kiếp Sát': 1, 'Tuế Phá': 1, 'Đại Hao': 1, 'Tiểu Hao': 1, 'Thiên Khốc': 1, 'Thiên Hư': 1, 'Tử': 1, 'Tuyệt': 1, 'Bệnh': 1, 'Phá Toái': 1, 'Quan Phù': 1, 'Phục Binh': 1, 'Điếu Khách': 1 };
+  function assessCung(as, chi) {
+    var stars = []; for (var nm in as.sao) if (as.sao[nm] === chi) stars.push(nm);
+    var order = { chinh: 0, cat: 1, hung: 2, trung: 3 };
+    stars.sort(function (a, b) { return (order[(D.SAO[a] || {}).loai] || 3) - (order[(D.SAO[b] || {}).loai] || 3); });
+    var good = 0, bad = 0;
+    stars.forEach(function (s) {
+      if (GOOD_SET[s]) good++; if (BAD_SET[s]) bad++;
+      if (as.hoaTags[s]) as.hoaTags[s].forEach(function (h) { if (h === 'Kỵ') bad++; else good++; });
+    });
+    var block = as.tuan.indexOf(chi) >= 0 || as.triet.indexOf(chi) >= 0;
+    var verdict, cls;
+    if (block) { verdict = 'Có Tuần/Triệt án ngữ — cát giảm sức, hung cũng dịu; nên giữ ổn định, chưa vội làm việc lớn.'; cls = 'mid'; }
+    else if (good >= bad + 2) { verdict = 'Nhiều cát tinh hội tụ — giai đoạn thuận lợi, hợp tiến hành việc quan trọng, cầu tài cầu danh.'; cls = 'good'; }
+    else if (bad >= good + 2) { verdict = 'Nhiều hung/sát tinh — nên thận trọng, giữ sức khoẻ, tránh tranh chấp – kiện tụng – hao tài, đi lại cẩn thận.'; cls = 'bad'; }
+    else { verdict = 'Cát hung đan xen — vận bình hoà, tuỳ việc mà liệu, lấy "dĩ hoà vi quý".'; cls = 'mid'; }
+    return { stars: stars, verdict: verdict, cls: cls, block: block };
+  }
+  function hanBlock(r, label, sub, chi, openAttr) {
+    var as = r.anSao;
+    if (chi == null) return '<details class="acc"><summary><span>' + label + '</span><span class="mini">—</span></summary><div class="body small muted">Chưa tới giai đoạn này (thời điểm trước khi nhập vận).</div></details>';
+    var cungName = as.cungTen[chi];
+    var a = assessCung(as, chi);
+    var starsHtml = a.stars.map(function (s) {
+      var info = D.SAO[s] || { loai: 'trung' };
+      var cls = info.loai === 'chinh' ? 'chinh' : info.loai === 'cat' ? 'cat' : info.loai === 'hung' ? 'hung' : '';
+      var hoa = as.hoaTags[s] ? ' (Hoá ' + as.hoaTags[s].join('+') + ')' : '';
+      return '<span class="tag ' + cls + '">' + s + hoa + '</span>';
+    }).join('') || '<span class="muted small">Cung không có sao — xét cung xung chiếu.</span>';
+    var color = a.cls === 'good' ? 'var(--green)' : a.cls === 'bad' ? 'var(--red2)' : 'var(--gold)';
+    return '<details class="acc"' + (openAttr || '') + '><summary><span>' + label + '</span><span class="mini">Cung ' + cungName + ' · ' + CHI[chi] + '</span></summary><div class="body small">' +
+      (sub ? '<div class="muted" style="margin-bottom:4px">' + sub + '</div>' : '') +
+      '<div style="margin:6px 0">' + starsHtml + '</div>' +
+      '<div style="border-left:3px solid ' + color + ';padding-left:8px;font-weight:600">' + a.verdict + '</div>' +
+      '</div></details>';
+  }
+  function computeVanHan() {
+    var r = lastResult; var err = $('vh-err'); if (err) err.classList.add('hidden');
+    if (!r) return;
+    var d = parseInt($('vh-day').value, 10), m = parseInt($('vh-month').value, 10), y = parseInt($('vh-year').value, 10);
+    if (!y || !m || !d || m < 1 || m > 12 || d < 1 || d > 31 || y < 1900 || y > 2100) {
+      if (err) { err.textContent = 'Nhập đúng Ngày / Tháng / Năm (dương lịch) cần xem.'; err.classList.remove('hidden'); }
+      return;
+    }
+    var lu = E.convertSolar2Lunar(d, m, y, 7);
+    var ghStr = $('vh-hour') ? $('vh-hour').value : '';
+    var gh = ghStr === '' ? null : parseInt(ghStr, 10);
+    var vh = E.vanHanTai(r, lu.year, lu.month, lu.day, gh);
+    var head = '<div class="small" style="margin-bottom:8px;background:var(--chip);padding:8px 10px;border-radius:8px">Ngày xem: <b>' + d + '/' + m + '/' + y + '</b> (DL) = <b>' + lu.day + '/' + lu.month + '/' + lu.year + '</b> (ÂL) · Năm <b>' + CAN[vh.tieuHan.can] + ' ' + CHI[vh.tieuHan.chi] + '</b> · Tuổi âm: <b>' + (vh.tuoi > 0 ? vh.tuoi : '—') + '</b>' + (vh.tieuHan.namTuoi ? ' · <span style="color:var(--red2);font-weight:700">Năm tuổi</span>' : '') + '</div>';
+    var blocks =
+      hanBlock(r, 'Đại hạn (10 năm)', vh.daiHan.range ? ('Giai đoạn ' + vh.daiHan.range.start + '–' + vh.daiHan.range.end + ' tuổi') : '', vh.daiHan.cung, ' open') +
+      hanBlock(r, 'Tiểu hạn — hạn năm', 'Năm ' + CAN[vh.tieuHan.can] + ' ' + CHI[vh.tieuHan.chi] + ' (' + lu.year + ')', vh.tieuHan.cung, ' open') +
+      hanBlock(r, 'Hạn tháng', 'Tháng ' + lu.month + ' âm lịch', vh.hanThang.cung) +
+      hanBlock(r, 'Hạn ngày', 'Ngày ' + lu.day + ' âm lịch', vh.hanNgay.cung) +
+      (gh != null ? hanBlock(r, 'Hạn giờ', 'Giờ ' + CHI[gh] + ' (' + GIO_OPTS[gh][1].replace(/^[^(]*\(/, '').replace(')', '') + ')', vh.hanGio.cung) : '');
+    $('vh-out').innerHTML = head + blocks + '<div class="hint" style="margin-top:8px">Nguyên tắc: Đại hạn theo Cục đi 10 năm; tiểu hạn (hạn năm) theo tam hợp tuổi – nam thuận nữ nghịch; hạn tháng khởi tại cung hạn năm đi thuận; hạn ngày khởi tại cung hạn tháng đi nghịch; hạn giờ khởi giờ Tý tại cung hạn ngày đi thuận. Xét cát/hung tổng hợp để tham khảo.</div>';
+  }
+  (function () { var b = $('btn-vh'); if (b) b.addEventListener('click', computeVanHan); })();
+
+  /* --------- TAB TƯỚNG SỐ --------- */
+  function buildReader(id, title, label, hint, quiz) {
+    var qHtml = quiz.map(function (q, qi) {
+      var opts = q.o.map(function (o, oi) {
+        return '<label><input type="radio" name="' + id + '-q' + qi + '" value="' + qi + '_' + oi + '"><span>' + o.l + '</span></label>';
+      }).join('');
+      return '<div class="quiz-q"><div class="qt">' + (qi + 1) + '. ' + q.q + '</div><div class="opts">' + opts + '</div></div>';
+    }).join('');
+    return '<div class="card"><h2 class="sec">' + title + '</h2>' +
+      '<div class="upload-zone" id="' + id + '-zone"><input type="file" id="' + id + '-file" accept="image/*">' +
+      '<div class="uz-text">📷 Chạm để <b>tải ảnh ' + label + '</b><br><span style="font-size:12px">Ảnh chỉ lưu trên máy bạn — không gửi đi đâu.</span></div></div>' +
+      '<img class="preview-img" id="' + id + '-img" style="display:none" alt="">' +
+      '<div class="hint" style="margin-top:8px">' + hint + '</div>' +
+      '<div id="' + id + '-quiz">' + qHtml + '</div>' +
+      '<button class="btn" id="' + id + '-go">✦ Xem luận giải</button>' +
+      '<div class="reading" id="' + id + '-out" style="display:none"></div></div>';
+  }
+  function wireReader(id, quiz, kind) {
+    var file = $(id + '-file'), zone = $(id + '-zone'), img = $(id + '-img');
+    if (!zone) return;
+    zone.addEventListener('click', function () { file.click(); });
+    file.addEventListener('change', function () {
+      var f = file.files && file.files[0]; if (!f) return;
+      var rd = new FileReader();
+      rd.onload = function (e) { img.src = e.target.result; img.style.display = 'block'; zone.querySelector('.uz-text').innerHTML = '✅ Đã tải ảnh — chạm để đổi ảnh khác'; };
+      rd.readAsDataURL(f);
+    });
+    $(id + '-go').addEventListener('click', function () {
+      var picks = [];
+      quiz.forEach(function (q, qi) {
+        var sel = document.querySelector('input[name="' + id + '-q' + qi + '"]:checked');
+        if (sel) { var oi = +sel.value.split('_')[1]; picks.push(q.o[oi]); }
+      });
+      var out = $(id + '-out');
+      if (!picks.length) { out.style.display = 'block'; out.innerHTML = '<div class="small muted">Hãy chọn ít nhất một đặc điểm ở trên (đối chiếu với ảnh) để xem luận giải.</div>'; return; }
+      var html = '<h4 style="margin:0 0 6px;color:var(--red)">Luận giải ' + kind + ' — theo đặc điểm bạn chọn</h4>';
+      picks.forEach(function (p) { html += '<div class="ri"><b>' + p.l + '</b> — ' + p.t + '</div>'; });
+      html += '<div class="hint" style="margin-top:8px">Tướng cần xem tổng thể &amp; hài hoà (thần thái, khí sắc, giọng nói…); đây là gợi ý theo từng nét để tham khảo, không phải phán quyết. "Tướng tuỳ tâm sinh" — tâm tốt thì tướng cải.</div>';
+      out.innerHTML = html; out.style.display = 'block';
+    });
+  }
+
+  (function renderTuong() {
+    var T = D.TUONG_SO, h = [];
+    h.push('<div class="card"><h2 class="sec">Nhân tướng học</h2><p class="small">' + T.gioiThieu + '</p></div>');
+
+    // Trình xem qua ảnh (tự đối chiếu)
+    h.push(buildReader('face', 'Xem tướng khuôn mặt qua ảnh', 'khuôn mặt (chụp thẳng, đủ sáng)',
+      'Tải ảnh khuôn mặt rồi <b>đối chiếu</b> với các đặc điểm bên dưới (chọn mục gần đúng nhất). Nhìn theo Tam Đình (trán – mũi – cằm) và Ngũ Quan (mày, mắt, mũi, miệng, tai).', D.FACE_QUIZ));
+    h.push(buildReader('palm', 'Xem chỉ tay qua ảnh', 'bàn tay (chụp rõ lòng bàn tay)',
+      'Tải ảnh lòng bàn tay (nam xem tay trái, nữ xem tay phải là chính) rồi <b>đối chiếu</b> các đường chỉ và gò bên dưới. Tham khảo mục "Tri thức chỉ tay" phía dưới để biết vị trí từng đường.', D.PALM_QUIZ));
+
+    function block(obj) {
+      var s = '<div class="card"><h2 class="sec">' + obj.ten + '</h2>';
+      if (obj.mo) s += '<p class="small muted">' + obj.mo + '</p>';
+      if (obj.items) {
+        obj.items.forEach(function (it) {
+          if (typeof it === 'string') { /* handled elsewhere */ }
+          else s += '<details class="acc"><summary><span>' + it.t + '</span></summary><div class="body small">' + it.d + '</div></details>';
+        });
+      }
+      return s + '</div>';
+    }
+    h.push(block(T.tamDinh));
+    h.push(block(T.nguQuan));
+    h.push(block(T.nguHinh));
+    // 12 cung trên mặt
+    var tc = T.thapNhiCung;
+    var s = '<div class="card"><h2 class="sec">' + tc.ten + '</h2><p class="small muted">' + tc.mo + '</p><ul class="clean small">';
+    tc.items.forEach(function (x) { s += '<li>' + x + '</li>'; });
+    h.push(s + '</ul></div>');
+    // nốt ruồi
+    var nr = T.notRuoi;
+    var s2 = '<div class="card"><h2 class="sec">' + nr.ten + '</h2><p class="small muted">' + nr.mo + '</p><ul class="clean small">';
+    nr.items.forEach(function (x) { s2 += '<li>' + x + '</li>'; });
+    h.push(s2 + '</ul></div>');
+    // Tri thức chỉ tay
+    var ct = D.CHI_TAY;
+    var cth = '<div class="card"><h2 class="sec">Tri thức chỉ tay (thủ tướng)</h2><p class="small muted">' + ct.gioiThieu + '</p>' +
+      '<h3 class="sub">Các đường chỉ chính</h3>';
+    ct.duong.forEach(function (x) { cth += '<details class="acc"><summary><span>' + x.t + '</span></summary><div class="body small">' + x.d + '</div></details>'; });
+    cth += '<h3 class="sub">Các gò (ụ thịt) trên lòng bàn tay</h3>';
+    ct.go.forEach(function (x) { cth += '<details class="acc"><summary><span>' + x.t + '</span></summary><div class="body small">' + x.d + '</div></details>'; });
+    cth += '<p class="small muted" style="margin-top:8px">' + ct.luuY + '</p></div>';
+    h.push(cth);
+
+    h.push('<div class="card"><h2 class="sec">Nguyên tắc xem tướng</h2><p class="small">' + T.luuY + '</p></div>');
+    $('tab-tuong').innerHTML = h.join('');
+    wireReader('face', D.FACE_QUIZ, 'tướng khuôn mặt');
+    wireReader('palm', D.PALM_QUIZ, 'chỉ tay');
+  })();
+
+  /* --------- TAB KIẾN THỨC --------- */
+  (function renderKien() {
+    var h = [];
+    h.push('<div class="card"><h2 class="sec">Âm Dương – Ngũ Hành</h2>' +
+      '<p class="small">Tử vi dựa trên thuyết Âm Dương và Ngũ Hành. Mọi sự vật đều mang hai thuộc tính âm – dương đối lập mà bổ trợ. Năm hành Kim – Mộc – Thủy – Hoả – Thổ tương sinh, tương khắc tạo nên quy luật vận động.</p>' +
+      '<h3 class="sub">Ngũ hành tương sinh</h3><p class="small">' + D.NGU_HANH.sinh + '</p>' +
+      '<h3 class="sub">Ngũ hành tương khắc</h3><p class="small">' + D.NGU_HANH.khac + '</p></div>');
+
+    // 12 cung
+    var s = '<div class="card"><h2 class="sec">Ý nghĩa 12 cung</h2>';
+    for (var c in D.CUNG) s += '<details class="acc"><summary><span>Cung ' + c + '</span></summary><div class="body small">' + D.CUNG[c] + '</div></details>';
+    h.push(s + '</div>');
+
+    // 14 chính tinh
+    var ct = ['Tử Vi', 'Thiên Cơ', 'Thái Dương', 'Vũ Khúc', 'Thiên Đồng', 'Liêm Trinh', 'Thiên Phủ', 'Thái Âm', 'Tham Lang', 'Cự Môn', 'Thiên Tướng', 'Thiên Lương', 'Thất Sát', 'Phá Quân'];
+    var s2 = '<div class="card"><h2 class="sec">14 Chính tinh</h2>';
+    ct.forEach(function (n) {
+      var i = D.SAO[n];
+      s2 += '<details class="acc"><summary><span>' + n + '</span><span class="mini">' + i.hanh + '</span></summary><div class="body small"><p>' + i.tt + '</p><p><b>Ở cung Mệnh:</b> ' + (D.CHINH_MENH[n] || '') + '</p></div></details>';
+    });
+    h.push(s2 + '</div>');
+
+    // các cách cục
+    var s3 = '<div class="card"><h2 class="sec">Các cách cục thường gặp</h2>';
+    D.CACH_CUC.forEach(function (x) { s3 += '<div class="cach"><b>' + x.ten + '</b> — ' + x.mo + '</div>'; });
+    h.push(s3 + '</div>');
+
+    // bảng phân loại sao phụ
+    var cat = [], hung = [], trung = [];
+    for (var nm in D.SAO) {
+      if (nm === 'Tử Vi') continue;
+      var lo = D.SAO[nm].loai;
+      if (D.SAO[nm].loai === 'chinh') continue;
+      if (lo === 'cat') cat.push(nm); else if (lo === 'hung') hung.push(nm); else trung.push(nm);
+    }
+    function tagList(arr, cls) { return arr.map(function (n) { return '<details class="acc"><summary><span>' + n + '</span></summary><div class="body small">' + D.SAO[n].tt + (D.SAO[n].hanh ? ' <span class="muted">(Hành ' + D.SAO[n].hanh + ')</span>' : '') + '</div></details>'; }).join(''); }
+    h.push('<div class="card"><h2 class="sec">Cát tinh (sao tốt)</h2>' + tagList(cat) + '</div>');
+    h.push('<div class="card"><h2 class="sec">Hung tinh (sao xấu)</h2>' + tagList(hung) + '</div>');
+    h.push('<div class="card"><h2 class="sec">Trung tinh &amp; sao khác</h2>' + tagList(trung) + '</div>');
+
+    $('tab-kien').innerHTML = h.join('');
+  })();
+
+  // Array.find polyfill nhẹ (trình duyệt cũ)
+  if (!Array.prototype.find) {
+    Array.prototype.find = function (fn) { for (var i = 0; i < this.length; i++) if (fn(this[i], i)) return this[i]; };
+  }
+})();
+</script>
+</body></html>
